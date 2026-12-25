@@ -139,17 +139,20 @@ func resizePercents(chain []ancestorLink, upto, bw, bh int) []int {
 
 // resizeFocused moves one of the focused pane's edges one step toward d's
 // side, whatever the pane's position: it grows the pane toward d when there
-// is a neighbor there with room to give, and otherwise shrinks it from its
+// is a neighbor on that side, and when there is none (the pane is flush
+// against d's edge of the whole layout) it shrinks the pane from its
 // opposite edge — the boundary on the far side moves d's way instead. That is
 // tmux's resize-pane semantics and what makes mod+arrow work for any pane in
 // every direction (TODO.md bug 1): a pane flush against the right edge of the
 // layout used to ignore mod+right entirely. Only a pane with no split on d's
-// axis anywhere up its chain (a full-height pane and up/down) is a no-op.
+// axis anywhere up its chain (a full-height pane and up/down) is a no-op —
+// and so is a neighbor already at resizeFloor: the fallback is only for "no
+// neighbor", never for "no room", so it can't shrink unrelated panes.
 // Mouse drag uses the same primitive (drag.go), so keyboard and mouse agree.
 // Reports whether anything changed.
 func (m *Model) resizeFocused(d direction) bool {
-	if m.resizeFocusedBy(d, 1) {
-		return true
+	if _, _, ok := findResizeLink(m.leaves[m.focus], d); ok {
+		return m.resizeFocusedBy(d, 1)
 	}
 	return m.resizeFocusedBy(opposite(d), -1)
 }

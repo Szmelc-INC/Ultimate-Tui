@@ -218,8 +218,9 @@ with layout. `m.ovX/Y/W/H` = the active overlay panel's bounding box, stamped by
     starts `dragMove`/`dragResize` on the leaf under the cursor and focuses
     it, `dragResize` motion calls `resizeFocused` — the same primitive as
     `mod+arrow`: grow toward the direction first, fall back to shrinking the
-    opposite edge (`resizeFocusedBy(opposite(d), -1)`) when that side has no
-    neighbor or no room above `resizeFloor`; steps clamp to the room left —
+    opposite edge (`resizeFocusedBy(opposite(d), -1)`) only when that side
+    has no neighbor (a neighbor at `resizeFloor` = no-op); steps clamp to
+    the room left —
     live per `dragCellsPerStep` cells moved, release either
     ends a resize or (`dragMove`) swaps
     `nodeOfLeaf(from).Pane` with `nodeOfLeaf(to).Pane` and `rebuild()`s. Non-

@@ -113,3 +113,23 @@ func TestResizeTowardThinNeighborStillMoves(t *testing.T) {
 		t.Fatalf("alt+up next to a thin header changed nothing: %v", before)
 	}
 }
+
+// Holding mod+right on RBL until its right neighbor RBR hits resizeFloor must
+// stop there — never fall back to moving some other boundary and shrinking
+// panes that have nothing to do with RBL's right edge (L, RT).
+func TestResizeAtFloorDoesNotTouchUnrelatedPanes(t *testing.T) {
+	m := mkModelSized(t, resizeNestedSrc, 120, 40)
+	m.focus = 2 // RBL
+	if m.leafName(2) != "RBL" {
+		t.Fatalf("leaf 2 = %q", m.leafName(2))
+	}
+	_ = m.View()
+	l, rt := leafRect(m, 0), leafRect(m, 1)
+	for i := 0; i < 20; i++ {
+		m = pressAltType(m, tea.KeyRight)
+		_ = m.View()
+	}
+	if leafRect(m, 0) != l || leafRect(m, 1) != rt {
+		t.Fatalf("alt+right on RBL moved L %v->%v or RT %v->%v", l, leafRect(m, 0), rt, leafRect(m, 1))
+	}
+}

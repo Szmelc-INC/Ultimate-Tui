@@ -3,6 +3,7 @@ package config_test
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,7 +42,9 @@ func fakeKind(*config.Pane) (widget.Widget, error) { return nil, nil }
 // The "type is required" error lists the widget registry, not a hard-coded
 // list: every registered kind appears, including one registered only here.
 func TestMissingTypeListsRegisteredKinds(t *testing.T) {
-	widget.Register("zz-test-kind", fakeKind)
+	if !slices.Contains(widget.Kinds(), "zz-test-kind") { // -count=N safe
+		widget.Register("zz-test-kind", fakeKind)
+	}
 	_, err := config.Parse([]byte(`{"name": "x", "layout": {"pane": {}}}`))
 	if err == nil {
 		t.Fatal("expected an error")
