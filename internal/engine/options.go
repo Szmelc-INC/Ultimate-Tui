@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/sernik77/ultimate-tui/internal/config"
+import "github.com/Szmelc-INC/ultimate-tui/internal/config"
 
 // Options are runner-wide settings that apply to every TUI, independent of the
 // individual config file. They come from the global runner config

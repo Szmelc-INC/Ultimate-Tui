@@ -6,7 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 // The split prompt (ovSplit) serves two context-menu rows: Split (divide one

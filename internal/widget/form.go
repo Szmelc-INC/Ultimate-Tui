@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 func init() { Register("form", newForm) }

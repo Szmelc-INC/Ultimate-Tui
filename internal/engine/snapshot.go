@@ -5,8 +5,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 // snapshot drain bounds — a shell pane's read loop is infinite by design, so

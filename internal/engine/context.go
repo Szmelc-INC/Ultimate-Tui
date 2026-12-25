@@ -5,7 +5,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 // The pane context menu (right mouse button, or mod+w) is a small keyboard-

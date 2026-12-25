@@ -5,7 +5,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 // theme is the fully-resolved palette + styleset for one run: concrete colours,

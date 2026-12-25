@@ -6,7 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/engine"
+	"github.com/Szmelc-INC/ultimate-tui/internal/engine"
 )
 
 // Full key-driven Split flow: mod+w, step to "Split", Enter opens the

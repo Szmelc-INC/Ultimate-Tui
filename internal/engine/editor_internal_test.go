@@ -6,8 +6,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 type recWidget struct{ closed int }

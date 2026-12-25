@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
-	"github.com/sernik77/ultimate-tui/internal/engine"
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/engine"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 const version = "0.1.0"

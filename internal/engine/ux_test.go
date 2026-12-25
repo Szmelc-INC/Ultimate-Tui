@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/sernik77/ultimate-tui/internal/engine"
+	"github.com/Szmelc-INC/ultimate-tui/internal/engine"
 )
 
 // Headless tests for the discoverability layer: help overlay, command

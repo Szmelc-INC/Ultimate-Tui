@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 // TestRebuildCarriesWidgetsByPaneIdentity: a rebuild that leaves the config

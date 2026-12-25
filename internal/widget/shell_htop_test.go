@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 // Proves a real full-screen ncurses app (htop) paints through the pty +

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
-	"github.com/sernik77/ultimate-tui/internal/widget"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
 func TestUnknownTypeSuggestsTheNearestKind(t *testing.T) {
