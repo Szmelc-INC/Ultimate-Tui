@@ -123,7 +123,7 @@ func TestHelpDescribesZoomAsContentAndListsResize(t *testing.T) {
 	m := newModel(t, twoPane, 100, 60)
 	m = press(t, m, tea.KeyMsg{Type: tea.KeyF1})
 	s := plain(m)
-	for _, want := range []string{"alt+left", "move the pane's edge left", "alt+shift+left", "alt+s", "bigger text in this pane", "alt+right-drag"} {
+	for _, want := range []string{"alt+left", "move the pane's edge left", "alt+shift+left", "alt+s", "magnify this pane's content", "alt+right-drag"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("help lacks %q:\n%s", want, s)
 		}

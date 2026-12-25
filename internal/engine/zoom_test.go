@@ -104,30 +104,6 @@ func TestContentZoomNeverResizesTheFrame(t *testing.T) {
 	}
 }
 
-// The text widget is the one built-in Zoomer: SetZoom must actually change
-// what it renders (big block glyphs), not just record a number.
-func TestTextWidgetZoomChangesRenderedContent(t *testing.T) {
-	w, err := widget.New(&config.Pane{Type: "text", Content: "hi"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	z, ok := w.(widget.Zoomer)
-	if !ok {
-		t.Fatal("text widget does not implement widget.Zoomer")
-	}
-	before := w.View(40, 10)
-	z.SetZoom(2)
-	after := w.View(40, 10)
-	if before == after {
-		t.Fatal("SetZoom(2) did not change the rendered content")
-	}
-	z.SetZoom(0)
-	reset := w.View(40, 10)
-	if reset != before {
-		t.Fatal("SetZoom(0) did not restore the original rendering")
-	}
-}
-
 func splitLines(s string) []string {
 	out := []string{}
 	start := 0

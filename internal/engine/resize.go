@@ -13,7 +13,7 @@ import (
 // neighbor in that direction; mod+s flips its enclosing split's orientation.
 // This replaces the old zoom-as-pane-size behaviour (item 10 in the request
 // that drove this file) — mod+=/-/0 is now a per-pane *content* zoom
-// (widget.Zoomer, see text.go/bigfont.go), fully independent of geometry.
+// for every widget (zoom.go), fully independent of geometry.
 
 // resizeStep is the percent one lalt+arrow nudge moves between the focused
 // pane and its neighbor. resizeFloor is the minimum share a nudge will leave
