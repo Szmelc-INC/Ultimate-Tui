@@ -77,6 +77,13 @@ type palette struct {
 	// become the single loud accent color repeated everywhere.
 	surface   lipgloss.TerminalColor
 	onSurface lipgloss.TerminalColor
+
+	// fill/onFill, when set, are the solid fill + text for the loud filled
+	// elements (mode chip, selected menu row, primary button). A palette
+	// whose accent is tuned as a *text* colour sets these to a darker fill
+	// with white text; nil falls back to accent/modeFg.
+	fill   lipgloss.TerminalColor
+	onFill lipgloss.TerminalColor
 }
 
 // styleset is the non-colour half of a theme: box-drawing border + the glyphs
@@ -97,22 +104,24 @@ const (
 )
 
 var palettes = map[string]palette{
+	// "auto" (the default) follows the Szmelc UI palette: a teal accent
+	// (#1f8a8a as text, #105c5c as a fill with white text), a red for the
+	// locked/danger state, silver as the secondary colour and neutral greys
+	// for everything else — no purple. Adaptive, so light terminals read too.
 	"auto": {
-		subtle:  lipgloss.AdaptiveColor{Light: "#9AA0A6", Dark: "#5C6370"},
-		accent:  lipgloss.AdaptiveColor{Light: "#6C4CE0", Dark: "#B4A0FF"},
-		accent2: lipgloss.AdaptiveColor{Light: "#0B7285", Dark: "#63D2E0"},
-		warn:    lipgloss.AdaptiveColor{Light: "#C2410C", Dark: "#F2A65A"},
-		success: lipgloss.AdaptiveColor{Light: "#2F9E44", Dark: "#8CE99A"},
-		text:    lipgloss.AdaptiveColor{Light: "#1F2328", Dark: "#E6E6E6"},
-		barBg:   lipgloss.AdaptiveColor{Light: "#ECECFF", Dark: "#2A2740"},
-		modeFg:  lipgloss.AdaptiveColor{Light: "#FFFFFF", Dark: "#101010"},
-		// Deliberately desaturated relative to accent/accent2 — a purple-
-		// tinted dark tone here (e.g. #332F4D) is close enough to equal
-		// R/G/B that it downsamples to plain ANSI magenta on a 16-color
-		// terminal, which is exactly the "loud accent repeated everywhere"
-		// look palette.surface exists to avoid landing on.
-		surface:   lipgloss.AdaptiveColor{Light: "#E9E7F0", Dark: "#3A3944"},
-		onSurface: lipgloss.AdaptiveColor{Light: "#3D3A47", Dark: "#D7D5DE"},
+		subtle:  lipgloss.AdaptiveColor{Light: "#7a7a7a", Dark: "#6e6e6e"},
+		accent:  lipgloss.AdaptiveColor{Light: "#105c5c", Dark: "#1f8a8a"},
+		accent2: lipgloss.AdaptiveColor{Light: "#4a4a4a", Dark: "#c0c0c0"},
+		warn:    lipgloss.AdaptiveColor{Light: "#750f0f", Dark: "#b83a3a"},
+		success: lipgloss.AdaptiveColor{Light: "#105c5c", Dark: "#7fffd4"},
+		text:    lipgloss.AdaptiveColor{Light: "#1b1b1b", Dark: "#e6e6e6"},
+		barBg:   lipgloss.AdaptiveColor{Light: "#e4e4e4", Dark: "#131313"},
+		modeFg:  lipgloss.AdaptiveColor{Light: "#ffffff", Dark: "#ffffff"},
+		// Neutral grey chips, clearly apart from both the bar and the accent.
+		surface:   lipgloss.AdaptiveColor{Light: "#d0d0d0", Dark: "#262626"},
+		onSurface: lipgloss.AdaptiveColor{Light: "#262626", Dark: "#c0c0c0"},
+		fill:      lipgloss.AdaptiveColor{Light: "#105c5c", Dark: "#105c5c"},
+		onFill:    lipgloss.AdaptiveColor{Light: "#ffffff", Dark: "#ffffff"},
 	},
 	"tokyo-night": {
 		subtle:    lipgloss.Color("#565f89"),
@@ -152,15 +161,15 @@ var palettes = map[string]palette{
 	},
 	"midnight": {
 		subtle:    lipgloss.Color("#6b7280"),
-		accent:    lipgloss.Color("#8b5cf6"),
+		accent:    lipgloss.Color("#3b82f6"),
 		accent2:   lipgloss.Color("#22d3ee"),
-		warn:      lipgloss.Color("#f472b6"),
+		warn:      lipgloss.Color("#f87171"),
 		success:   lipgloss.Color("#4ade80"),
 		text:      lipgloss.Color("#e5e7eb"),
-		barBg:     lipgloss.Color("#14142b"),
-		modeFg:    lipgloss.Color("#0a0a1a"),
-		surface:   lipgloss.Color("#242444"),
-		onSurface: lipgloss.Color("#c7c7e6"),
+		barBg:     lipgloss.Color("#0f1626"),
+		modeFg:    lipgloss.Color("#0a0f1a"),
+		surface:   lipgloss.Color("#1e293b"),
+		onSurface: lipgloss.Color("#cbd5e1"),
 	},
 }
 
@@ -309,7 +318,11 @@ func buildTheme(themeName, styleName string) theme {
 	t.titleFocus = lipgloss.NewStyle().Bold(true).Foreground(pal.accent)
 
 	t.bar = lipgloss.NewStyle().Background(pal.barBg).Foreground(pal.text)
-	t.barMode = lipgloss.NewStyle().Background(pal.accent).Foreground(pal.modeFg).Bold(true)
+	fill, onFill := pal.fill, pal.onFill
+	if fill == nil {
+		fill, onFill = pal.accent, pal.modeFg
+	}
+	t.barMode = lipgloss.NewStyle().Background(fill).Foreground(onFill).Bold(true)
 
 	t.helpBox = lipgloss.NewStyle().Border(ss.border).BorderForeground(pal.accent).Padding(1, 3)
 	t.helpTitle = lipgloss.NewStyle().Bold(true).Foreground(pal.accent)
@@ -320,9 +333,9 @@ func buildTheme(themeName, styleName string) theme {
 
 	t.menuColHdr = lipgloss.NewStyle().Bold(true).Foreground(pal.accent2)
 	t.menuItem = lipgloss.NewStyle().Foreground(pal.text)
-	t.menuSel = lipgloss.NewStyle().Bold(true).Foreground(pal.modeFg).Background(pal.accent)
+	t.menuSel = lipgloss.NewStyle().Bold(true).Foreground(onFill).Background(fill)
 
-	t.chipPrimary = lipgloss.NewStyle().Bold(true).Padding(0, 1).Foreground(pal.modeFg).Background(pal.accent)
+	t.chipPrimary = lipgloss.NewStyle().Bold(true).Padding(0, 1).Foreground(onFill).Background(fill)
 	t.chipMuted = lipgloss.NewStyle().Padding(0, 1).Foreground(pal.onSurface).Background(pal.surface)
 
 	t.widgetStyles = widget.Styles{

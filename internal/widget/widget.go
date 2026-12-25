@@ -104,7 +104,11 @@ func Register(kind string, f Factory) {
 func New(p *config.Pane) (Widget, error) {
 	f, ok := registry[p.Type]
 	if !ok {
-		return nil, fmt.Errorf("unknown widget type %q (known: %v)", p.Type, Kinds())
+		hint := ""
+		if near := config.Closest(p.Type, Kinds()); near != "" {
+			hint = fmt.Sprintf(" — did you mean %q?", near)
+		}
+		return nil, fmt.Errorf("unknown widget type %q%s (known: %v)", p.Type, hint, Kinds())
 	}
 	return f(p)
 }

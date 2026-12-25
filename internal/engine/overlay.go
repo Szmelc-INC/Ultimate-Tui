@@ -21,6 +21,7 @@ const (
 	ovEditor
 	ovSplit
 	ovGlobal
+	ovPalette
 )
 
 // confirmKind is what a confirmed (y / Enter) confirm dialog does.

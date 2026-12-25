@@ -3,7 +3,10 @@
 package main
 
 import (
+	_ "embed"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"strconv"
 	"strings"
@@ -15,6 +18,19 @@ import (
 
 const version = "0.1.0"
 
+// tourConfig is the built-in first-run tour (`ultui demo`), starterConfig the
+// template `ultui new` writes. Both are embedded so they work no matter where
+// (or whether) the examples directory was installed.
+//
+//go:embed examples/tour.json
+var tourConfig []byte
+
+//go:embed examples/starter.json
+var starterConfig []byte
+
+// commandNames is every subcommand, for "did you mean" on a typo.
+var commandNames = []string{"run", "demo", "new", "validate", "render", "config", "version", "help"}
+
 func main() {
 	if len(os.Args) < 2 {
 		usage()
@@ -23,6 +39,10 @@ func main() {
 	switch os.Args[1] {
 	case "run":
 		os.Exit(cmdRun(os.Args[2:]))
+	case "demo", "tour":
+		os.Exit(cmdDemo(os.Args[2:]))
+	case "new", "init":
+		os.Exit(cmdNew(os.Args[2:]))
 	case "validate":
 		os.Exit(cmdValidate(os.Args[2:]))
 	case "render":
@@ -34,8 +54,15 @@ func main() {
 	case "help", "-h", "--help":
 		usage()
 	default:
-		fmt.Fprintf(os.Stderr, "ultui: unknown command %q\n\n", os.Args[1])
-		usage()
+		// Forgiving shortcut: `ultui my.json` means `ultui run my.json`.
+		if strings.HasSuffix(strings.ToLower(os.Args[1]), ".json") {
+			os.Exit(cmdRun(os.Args[1:]))
+		}
+		fmt.Fprintf(os.Stderr, "ultui: unknown command %q", os.Args[1])
+		if near := nearestCommand(os.Args[1]); near != "" {
+			fmt.Fprintf(os.Stderr, " — did you mean %q?", near)
+		}
+		fmt.Fprintln(os.Stderr, "\n  ultui help   lists every command")
 		os.Exit(2)
 	}
 }
@@ -43,9 +70,10 @@ func main() {
 func cmdRun(args []string) int {
 	if len(args) != 1 {
 		fmt.Fprintln(os.Stderr, "usage: ultui run <config.json>")
+		fmt.Fprintln(os.Stderr, "  no config yet?  ultui demo   (guided tour)  ·  ultui new my.json   (starter)")
 		return 2
 	}
-	cfg, err := config.Load(args[0])
+	cfg, err := loadConfig(args[0])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ultui:", err)
 		return 1
@@ -134,7 +162,7 @@ func cmdValidate(args []string) int {
 		fmt.Fprintln(os.Stderr, "usage: ultui validate <config.json>")
 		return 2
 	}
-	cfg, err := config.Load(args[0])
+	cfg, err := loadConfig(args[0])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "invalid:", err)
 		return 1
@@ -172,7 +200,7 @@ func cmdRender(args []string) int {
 			}
 		}
 	}
-	cfg, err := config.Load(args[0])
+	cfg, err := loadConfig(args[0])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ultui:", err)
 		return 1
@@ -223,15 +251,114 @@ func parseWH(s string) (int, int, bool) {
 func usage() {
 	fmt.Fprintf(os.Stderr, `ultui %s — config-driven TUI runtime
 
+new here?
+  ultui demo                           a guided 3-pane tour (nothing to set up)
+  ultui new my.json                    write a starter config, then: ultui run my.json
+
 usage:
   ultui run <config.json>              render and run a TUI
+  ultui demo                           run the built-in tour
+  ultui new <config.json>              write a starter config (never overwrites)
   ultui validate <config.json>         parse and type-check a config
   ultui render <config.json> [WxH] [theme=N] [style=N]   print one headless frame
   ultui config                         show the global runner config + effective settings
   ultui version
   ultui help
 
+inside a TUI:
+  arrows move focus · Enter lock into a pane · Esc release
+  :  command palette · F1 or ?  every key · Ctrl+C  quit (asks first)
+
 global config: %s
 widget types:  %v
 `, version, config.GlobalPath(), widget.Kinds())
+}
+
+// loadConfig is config.Load with errors a newcomer can act on: a missing
+// path says so and points at demo/new instead of a bare ENOENT.
+func loadConfig(path string) (*config.Config, error) {
+	if st, err := os.Stat(path); err == nil && st.IsDir() {
+		return nil, fmt.Errorf("%s is a directory — pass a config file, e.g. %s/hello.json", path, strings.TrimRight(path, "/"))
+	}
+	cfg, err := config.Load(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return nil, fmt.Errorf("config file not found: %s\n  check the path, or start from scratch:\n    guided tour:     ultui demo\n    starter config:  ultui new %s", path, path)
+	case errors.Is(err, fs.ErrPermission):
+		return nil, fmt.Errorf("cannot read %s: permission denied (check the file's permissions)", path)
+	}
+	return cfg, err
+}
+
+// cmdDemo runs the embedded tour. It has no file behind it, so the editor's
+// save is disabled (edits live until quit).
+func cmdDemo(args []string) int {
+	if len(args) != 0 {
+		fmt.Fprintln(os.Stderr, "usage: ultui demo")
+		return 2
+	}
+	cfg, err := config.Parse(tourConfig)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "ultui: built-in tour is broken:", err)
+		return 1
+	}
+	opts, err := runnerOptions()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "ultui:", err)
+		return 1
+	}
+	opts.ConfigPath = "(built-in tour)"
+	opts.SaveConfig = func(*config.Config) error {
+		return errors.New("the built-in tour has no file — quit and run `ultui new my.json` for an editable copy")
+	}
+	opts.GlobalConfigPath = config.GlobalPath()
+	if err := engine.RunWithOptions(cfg, opts); err != nil {
+		fmt.Fprintln(os.Stderr, "ultui:", err)
+		return 1
+	}
+	return 0
+}
+
+// cmdNew writes the starter config to path. It never overwrites a file.
+func cmdNew(args []string) int {
+	if len(args) != 1 {
+		fmt.Fprintln(os.Stderr, "usage: ultui new <config.json>")
+		return 2
+	}
+	path := args[0]
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if errors.Is(err, fs.ErrExist) {
+		fmt.Fprintf(os.Stderr, "ultui: %s already exists — not touching it. Pick another name, or open it: ultui run %s\n", path, path)
+		return 1
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "ultui:", err)
+		return 1
+	}
+	_, werr := f.Write(starterConfig)
+	if cerr := f.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		fmt.Fprintln(os.Stderr, "ultui:", werr)
+		return 1
+	}
+	fmt.Printf("wrote %s — a text pane, a command pane and a shell.\n\nnext:\n  ultui run %s        open it\n  ultui validate %s   check it after editing\n", path, path, path)
+	return 0
+}
+
+// nearestCommand suggests a subcommand for a typo: a unique prefix match, or
+// the one within edit distance 2.
+func nearestCommand(s string) string {
+	s = strings.ToLower(s)
+	var pre []string
+	for _, c := range commandNames {
+		if strings.HasPrefix(c, s) {
+			pre = append(pre, c)
+		}
+	}
+	if len(pre) == 1 {
+		return pre[0]
+	}
+	return config.Closest(s, commandNames)
 }

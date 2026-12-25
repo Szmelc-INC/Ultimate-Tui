@@ -16,6 +16,8 @@ make render EXAMPLE=examples/<name>.json SIZE=120x36
 
 | config | what it demonstrates | try it at |
 |--------|----------------------|-----------|
+| **tour.json** | the first-run tour (`ultui demo` runs an embedded copy): what panes are, what to press, an empty pane showing its own "how to fill me" guidance | `80x24` |
+| **starter.json** | what `ultui new my.json` writes: a text pane, a `command` pane and a `shell` — the smallest useful thing to start editing | `100x30` |
 | **hello.json** | the smallest possible TUI — one `text` pane | `80x20` |
 | **dashboard.json** | nested `row` / `column` / `row` splits, `command` panes with live `ps` / `df` | `100x28` |
 | **responsive.json** | the sizing model side by side: `25%` fraction, `30` fixed cells, `*` flex; borderless header + footer strips. Reflows to any size — run it at three. | `70x20`, `120x30`, `200x50` |

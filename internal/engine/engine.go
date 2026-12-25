@@ -227,6 +227,17 @@ type Model struct {
 	glDirty     bool
 	glNote      string
 
+	// F1 help overlay state (help.go).
+	helpScroll    int
+	helpQuery     string
+	helpSearching bool
+
+	// ":" command palette state (palette.go).
+	palQuery string
+	palRow   int
+	palTop   int
+	palNote  string
+
 	cfg *config.Config // the config this Model was built from (editor target)
 }
 
@@ -413,13 +424,9 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch m.overlay {
 	case ovHelp:
-		switch key {
-		case "ctrl+c":
-			return m.openConfirmQuit()
-		case "f1", "esc", "q", "enter", " ":
-			m.overlay = ovNone
-		}
-		return m, nil
+		return m.handleHelpKey(msg)
+	case ovPalette:
+		return m.handlePaletteKey(msg)
 	case ovConfirm:
 		return m.handleConfirmKey(key)
 	case ovSettings:
@@ -504,6 +511,16 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if action, ok := m.keys[key]; ok {
 		return m.runAction(action)
 	}
+	// Discoverability keys, NAV only (a locked pane keeps ":" and "?") and
+	// after the keymap, so a config that binds either one still wins.
+	switch key {
+	case ":":
+		m.openPalette()
+		return m, nil
+	case "?":
+		m.openHelp()
+		return m, nil
+	}
 	return m.forwardKey(msg)
 }
 
@@ -537,7 +554,7 @@ func (m *Model) runAction(action string) (tea.Model, tea.Cmd) {
 		if m.overlay == ovHelp {
 			m.overlay = ovNone
 		} else {
-			m.overlay = ovHelp
+			m.openHelp()
 		}
 	case actSettings:
 		m.overlayReturn = ovNone
@@ -761,6 +778,8 @@ func (m *Model) View() string {
 		out = m.renderSplit(out)
 	case ovGlobal:
 		out = m.renderGlobal(out)
+	case ovPalette:
+		out = m.renderPalette(out)
 	}
 	return out
 }
@@ -857,12 +876,16 @@ func (m *Model) renderLeaf(lf *leaf, w, h int) string {
 
 	// scrollBox returns exactly bodyH lines, but JoinVertical(head, "") is two
 	// lines — so when the title eats the last row, render the title alone.
+	view := lf.w.View
+	if isEmptyPane(lf.pane) {
+		view = m.emptyPaneView
+	}
 	var content string
 	switch {
 	case head == "":
-		content = lf.w.View(innerW, innerH)
+		content = view(innerW, innerH)
 	case bodyH >= 1:
-		content = lipgloss.JoinVertical(lipgloss.Left, head, lf.w.View(innerW, bodyH))
+		content = lipgloss.JoinVertical(lipgloss.Left, head, view(innerW, bodyH))
 	default:
 		content = head
 	}

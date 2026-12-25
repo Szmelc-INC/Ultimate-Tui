@@ -1,12 +1,66 @@
 package engine
 
 import (
-	"sort"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/silverx/ultimate-tui/internal/widget"
 )
+
+// barHint is one key chip in the status bar. prio decides what survives on
+// a narrow terminal: hints are dropped highest-prio-number first, one at a
+// time, so an 80-column bar loses "↑↓←→ focus" long before it loses "F1 help".
+type barHint struct {
+	key, label string
+	prio       int
+}
+
+// statusHints are the context-aware hints for the current mode and focused
+// widget, in display order.
+func (m *Model) statusHints() []barHint {
+	var raw, killable bool
+	if m.focus >= 0 && m.focus < len(m.leaves) {
+		w := m.leaves[m.focus].w
+		if rk, ok := w.(widget.RawKeyConsumer); ok && rk.ConsumesRawKeys() {
+			raw = true
+		}
+		_, killable = w.(widget.Interrupter)
+	}
+	if m.locked {
+		if m.pendingEsc {
+			return []barHint{
+				{"esc", "again: send Esc to the pane", 0},
+				{"any key", "release", 1},
+			}
+		}
+		hs := []barHint{{"esc", "release", 0}}
+		if raw {
+			hs = append(hs, barHint{"esc esc", "send Esc", 3})
+		}
+		hs = append(hs, barHint{m.mod + "+…", "app keys", 4}, barHint{"F1", "help", 1})
+		if killable {
+			hs = append(hs, barHint{"^C", "stop process", 2})
+		} else {
+			hs = append(hs, barHint{"^C", "to pane", 5})
+		}
+		return hs
+	}
+	enter := "lock"
+	if raw {
+		enter = "type here"
+	}
+	return []barHint{
+		{"↑↓←→", "focus", 4},
+		{"enter", enter, 1},
+		{m.mod + "+w", "pane menu", 6},
+		{":", "commands", 3},
+		{"F1", "help", 0},
+		{"^C", "quit", 2},
+	}
+}
 
 // statusBar renders the one-line bottom bar: a mode chip, the focused pane's
 // title, and a right-aligned hint strip. Always exactly w cells, one line.
@@ -18,93 +72,46 @@ func (m *Model) statusBar(w int) string {
 	}
 	mode := th.barMode.Render(" " + glyph + m.Mode() + " ")
 
-	name := m.Focused()
+	name := strings.ReplaceAll(m.Focused(), "\n", " ")
+	if lipgloss.Width(name) > 28 {
+		name = ansi.Truncate(name, 28, th.ellipsis)
+	}
 	left := mode + th.bar.Render("  "+name)
 
 	// Each hint key is its own small filled chip (chipMuted — see its doc
 	// comment) rather than plain colored text, so the bar reads as a row of
 	// distinct badges instead of a single flat strip.
-	var parts []string
-	if m.locked {
-		// Locked: Ctrl+C belongs to the pane, not the app.
-		parts = []string{
-			th.chipMuted.Render("esc") + th.bar.Render(" release"),
-			th.chipMuted.Render("F1") + th.bar.Render(" help"),
-			th.chipMuted.Render("^C") + th.bar.Render(" kill pane"),
+	hints := m.statusHints()
+	render := func(hs []barHint) string {
+		parts := make([]string, len(hs))
+		for i, h := range hs {
+			parts[i] = th.chipMuted.Render(h.key) + th.bar.Render(" "+h.label)
 		}
-	} else {
-		parts = []string{
-			th.chipMuted.Render("↑↓←→") + th.bar.Render(" focus"),
-			th.chipMuted.Render("enter") + th.bar.Render(" lock"),
-			th.chipMuted.Render("F1") + th.bar.Render(" help"),
-			th.chipMuted.Render("^C") + th.bar.Render(" quit"),
-		}
+		return strings.Join(parts, th.bar.Render(th.sep))
 	}
-	hint := strings.Join(parts, th.bar.Render(th.sep))
+	hint := render(hints)
+	for len(hints) > 0 && w-lipgloss.Width(left)-lipgloss.Width(hint) < 2 {
+		drop := 0
+		for i, h := range hints {
+			if h.prio > hints[drop].prio {
+				drop = i
+			}
+		}
+		hints = append(hints[:drop:drop], hints[drop+1:]...)
+		hint = render(hints)
+	}
 
 	gap := w - lipgloss.Width(left) - lipgloss.Width(hint)
 	if gap < 2 {
-		// Too narrow for the full hint strip — keep the mode + name only.
-		return th.bar.Width(w).MaxWidth(w).Render(ansi.Truncate(mode+th.bar.Render("  "+name), w, th.ellipsis))
+		// Too narrow even for one hint — keep the mode + name only.
+		return th.bar.Width(w).MaxWidth(w).Render(ansi.Truncate(left, w, th.ellipsis))
 	}
 	return left + th.bar.Render(strings.Repeat(" ", gap)) + hint
 }
 
-// renderHelp splices a centered help panel over the rendered frame. The panel
-// content is fully self-describing: engine navigation plus this TUI's own
-// keybindings.
+// renderHelp splices the help panel (help.go) over the rendered frame.
 func (m *Model) renderHelp(frame string) string {
-	panel := m.helpPanel()
-	return m.splice(frame, panel)
-}
-
-func (m *Model) helpPanel() string {
-	th := m.theme()
-
-	row := func(key, desc string) string {
-		return th.helpKey.Render(padRight(key, 16)) + th.helpDesc.Render(desc)
-	}
-
-	var b strings.Builder
-	b.WriteString(th.helpTitle.Render("ULTIMATE TUI — keys"))
-	b.WriteString("\n\n")
-	b.WriteString(th.helpSection.Render("navigation"))
-	b.WriteString("\n")
-	for _, ln := range []string{
-		row("↑ ↓ ← →", "move focus to the pane in that direction"),
-		row("Tab / Shift+Tab", "cycle focus through every pane"),
-		row("Enter", "lock focus into the pane — keys now go to it"),
-		row("Esc", "release the focus lock"),
-		row("Esc Esc", "send a literal Esc to a locked shell/editor"),
-		row("F1", "toggle this help"),
-		row("F2", "controls — edit this TUI's config"),
-		row("F3", "global settings — mod/status bar, theme & style, run info (NAV only)"),
-		row("Ctrl+C", "NAV: confirm-quit  ·  LOCKED: kill this pane's process"),
-		row(m.mod+"+…", "config keybindings ("+m.mod+" = the modifier key)"),
-		row(m.mod+"+ = / - / 0", "grow / shrink / reset the focused pane"),
-		row(m.mod+"+w / right-click", "pane menu: stop · restart · refresh · edit"),
-		row("mouse", "click a pane to focus · wheel scrolls under cursor"),
-	} {
-		b.WriteString(ln)
-		b.WriteString("\n")
-	}
-
-	if len(m.tuiKeys) > 0 {
-		b.WriteString("\n")
-		b.WriteString(th.helpSection.Render("this TUI"))
-		b.WriteString("\n")
-		keys := mapKeys(m.tuiKeys)
-		sort.Strings(keys)
-		for _, k := range keys {
-			b.WriteString(row(k, m.tuiKeys[k]))
-			b.WriteString("\n")
-		}
-	}
-
-	b.WriteString("\n")
-	b.WriteString(th.helpDim.Render("F1 or Esc to close"))
-
-	return th.helpBox.Render(b.String())
+	return m.splice(frame, m.helpPanel())
 }
 
 // panelContentOffsetY/X is where a panel's own content (the string every
@@ -198,4 +205,28 @@ func mapKeys(m map[string]string) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+// isEmptyPane reports a bordered text pane with nothing to show — typically
+// one just created by Split / New pane. Borderless empty text panes are left
+// blank: those are deliberate spacers/strips, not panes waiting for content. Such a pane renders emptyPaneView instead of a
+// blank box, so a new user is told what it is and how to fill it. The hint is
+// drawn at render time only; it is never written into the config.
+func isEmptyPane(p *config.Pane) bool {
+	return p != nil && p.Type == "text" && strings.TrimSpace(p.Content) == "" &&
+		(p.Border == nil || *p.Border)
+}
+
+// emptyPaneView is the empty-state body for isEmptyPane panes, word-wrapped
+// to the pane and dimmed so it reads as guidance, not content.
+func (m *Model) emptyPaneView(w, h int) string {
+	th := m.theme()
+	msg := "Empty pane.\n\n" +
+		"Press " + m.mod + "+w (or right-click) and pick Edit to fill it.\n\n" +
+		": commands · F1 help"
+	lines := strings.Split(ansi.Wrap(msg, max(1, w-2), ""), "\n")
+	for i, ln := range lines {
+		lines[i] = " " + th.helpDim.Render(ln)
+	}
+	return clampLines(strings.Join(lines, "\n"), h)
 }

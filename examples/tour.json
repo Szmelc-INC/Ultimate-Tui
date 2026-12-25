@@ -1,0 +1,38 @@
+{
+  "name": "tour",
+  "version": "0.1.0",
+  "layout": {
+    "direction": "row",
+    "children": [
+      {
+        "size": "50%",
+        "pane": {
+          "type": "text",
+          "title": "welcome to ULTIMATE TUI",
+          "content": "This whole screen is one JSON file,\nsplit into panes.\n\nYou move between panes, then lock\ninto one to use it.\n\nTry these, in order:\n\n1. Press → to focus the next pane\n   (it gets a coloured border).\n2. Press Enter to lock into it.\n   Esc unlocks.\n3. Press : and type split, then Enter.\n4. Press F1 or ? for every key.\n   / searches the list.\n5. Focus the empty pane, press alt+w\n   and pick Edit to fill it.\n\nCtrl+C quits (it asks first).\nMake your own: ultui new my.json"
+        }
+      },
+      {
+        "size": "*",
+        "direction": "column",
+        "children": [
+          {
+            "size": "12",
+            "pane": {
+              "type": "text",
+              "title": "keys",
+              "content": "arrows    move focus\nEnter     lock into a pane\nEsc       unlock\n: / ?     commands / help\nF2        control panel\nF3        global settings\nalt+arrow grow the pane\nalt+w     pane menu\nCtrl+C    quit"
+            }
+          },
+          {
+            "size": "*",
+            "pane": {
+              "type": "text",
+              "title": "your pane"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
