@@ -7,7 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/sernik77/ultimate-tui/internal/engine"
+	"github.com/Szmelc-INC/ultimate-tui/internal/engine"
 )
 
 // openEditor: right-click / mod+w on the focused pane, jump to the menu's

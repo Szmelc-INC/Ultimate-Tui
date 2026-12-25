@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
-	"github.com/sernik77/ultimate-tui/internal/engine"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/engine"
 )
 
 // ExitMsg replaces tea.Quit: the user confirmed quitting the layout. The

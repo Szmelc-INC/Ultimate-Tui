@@ -1,4 +1,4 @@
-module github.com/sernik77/ultimate-tui
+module github.com/Szmelc-INC/ultimate-tui
 
 go 1.26.6
 

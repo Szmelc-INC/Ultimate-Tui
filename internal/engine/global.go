@@ -7,7 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 // The F3 overlay is the runner-wide global settings + diagnostics panel —

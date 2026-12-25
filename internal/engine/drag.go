@@ -3,7 +3,7 @@ package engine
 import (
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/Szmelc-INC/ultimate-tui/internal/config"
 )
 
 // mod+drag rearranges and resizes panes with the mouse: mod+left-press grabs
