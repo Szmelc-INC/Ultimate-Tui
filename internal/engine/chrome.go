@@ -207,12 +207,14 @@ func mapKeys(m map[string]string) []string {
 	return out
 }
 
-// isEmptyPane reports a text pane with nothing to show — typically one just
-// created by Split / New pane. Such a pane renders emptyPaneView instead of a
+// isEmptyPane reports a bordered text pane with nothing to show — typically
+// one just created by Split / New pane. Borderless empty text panes are left
+// blank: those are deliberate spacers/strips, not panes waiting for content. Such a pane renders emptyPaneView instead of a
 // blank box, so a new user is told what it is and how to fill it. The hint is
 // drawn at render time only; it is never written into the config.
 func isEmptyPane(p *config.Pane) bool {
-	return p != nil && p.Type == "text" && strings.TrimSpace(p.Content) == ""
+	return p != nil && p.Type == "text" && strings.TrimSpace(p.Content) == "" &&
+		(p.Border == nil || *p.Border)
 }
 
 // emptyPaneView is the empty-state body for isEmptyPane panes, word-wrapped

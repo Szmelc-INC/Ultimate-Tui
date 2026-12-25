@@ -158,7 +158,8 @@ func (m *Model) settingsPanel() string {
 	// one cell of that palette's accent, one of its accent2 — sourced
 	// straight from the palettes registry. Two colors, not a single
 	// Background(pal.accent) block, on purpose: menuSel (the selected row's
-	// own highlight) is ALSO Background(pal.accent), so on the currently
+	// own highlight) is Background(fill) — which IS pal.accent for every
+	// palette that sets no explicit fill — so on the currently
 	// selected row a single-accent swatch would be the exact same color as
 	// the highlight bar sitting right next to it and stop reading as a swatch
 	// at all — the accent2 half guarantees the block always has a color the

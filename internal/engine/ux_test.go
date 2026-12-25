@@ -284,3 +284,13 @@ func TestEmptyPaneShowsGuidanceButKeepsConfigEmpty(t *testing.T) {
 		t.Fatalf("guidance should appear only in the empty pane:\n%s", s)
 	}
 }
+
+func TestBorderlessEmptyTextPaneStaysBlank(t *testing.T) {
+	src := `{"name":"s","layout":{"direction":"column","children":[
+	  {"size":"3","pane":{"type":"text","border":false}},
+	  {"size":"*","pane":{"type":"text","title":"body","content":"hi"}}]}}`
+	m := newModel(t, src, 80, 24)
+	if strings.Contains(plain(m), "Empty pane.") {
+		t.Fatalf("a borderless spacer must not show guidance:\n%s", plain(m))
+	}
+}
