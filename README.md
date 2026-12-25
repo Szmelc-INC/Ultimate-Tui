@@ -353,3 +353,7 @@ out := m.View()
 // a confirmed quit arrives as ultui.ExitMsg instead of tea.Quit
 m.Close() // stop child processes
 ```
+
+Panes rendered in Go: `ultui.Register("kind", func(p ultui.Pane) (ultui.Widget, error) {...})`
+before `New`, then `{"type": "kind"}` in the layout. A `Widget` has `Init`, `Update(msg) tea.Cmd`
+and `View(w, h)` (cut and padded to the pane for you); an optional `Close()` runs on exit.
