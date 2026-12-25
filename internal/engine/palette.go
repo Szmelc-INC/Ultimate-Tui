@@ -224,7 +224,7 @@ func (m *Model) palettePanel() string {
 			k := m.keyLabel(c)
 			left := padRight(ansi.Truncate(c.id, idW, th.ellipsis), idW) + "  "
 			right := ""
-			if k != "" {
+			if k != "" && k != c.id { // a config key's id already is its key
 				right = "  " + k
 			}
 			descW := max(4, cw-2-lipgloss.Width(left)-lipgloss.Width(right))

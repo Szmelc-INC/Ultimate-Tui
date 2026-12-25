@@ -92,6 +92,10 @@ type Factory func(*config.Pane) (Widget, error)
 
 var registry = map[string]Factory{}
 
+// Hand the registry to config so its "type is required" error lists the
+// kinds actually registered (config cannot import widget).
+func init() { config.WidgetKinds = Kinds }
+
 // Register adds a widget kind. Call from an init function in the kind's file.
 func Register(kind string, f Factory) {
 	if _, dup := registry[kind]; dup {

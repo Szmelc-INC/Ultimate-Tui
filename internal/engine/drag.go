@@ -78,41 +78,19 @@ func (m *Model) dragResizeStep(x, y int) {
 	sx = clampInt(sx, -dragMaxStepsPerEvent, dragMaxStepsPerEvent)
 	sy = clampInt(sy, -dragMaxStepsPerEvent, dragMaxStepsPerEvent)
 	for n := sx; n > 0; n-- {
-		m.dragResizeAxis(dirRight, dirLeft)
+		m.resizeFocused(dirRight)
 	}
 	for n := sx; n < 0; n++ {
-		m.dragResizeAxis(dirLeft, dirRight)
+		m.resizeFocused(dirLeft)
 	}
 	for n := sy; n > 0; n-- {
-		m.dragResizeAxis(dirDown, dirUp)
+		m.resizeFocused(dirDown)
 	}
 	for n := sy; n < 0; n++ {
-		m.dragResizeAxis(dirUp, dirDown)
+		m.resizeFocused(dirUp)
 	}
 	m.dragLastX += sx * dragCellsPerStep
 	m.dragLastY += sy * dragCellsPerStep
-}
-
-// dragResizeAxis applies one drag-resize step toward growDir — the raw
-// screen direction the cursor just moved. Unlike mod+arrow (always grows,
-// see resize.go), a drag is grabbed at an arbitrary point on the pane, not
-// necessarily its growDir edge: if the focused pane has no neighbor to grow
-// into on growDir's side (flush against that side of the whole layout), that
-// is not the end of what "drag this way" can mean — shrinking the pane from
-// its *opposite* edge moves that boundary the same raw direction, just as
-// seen from the other side, so it's tried as a fallback. Only a genuine dead
-// end — no neighbor anywhere on that axis — is a no-op. This is what makes
-// grabbing a pane anywhere and dragging any direction always resize
-// *something* when the layout has room to give, rather than only working
-// when the grab happened to land on the "correct" half of the pane.
-func (m *Model) dragResizeAxis(growDir, shrinkFallbackDir direction) {
-	if m.dragLinked(growDir) {
-		m.resizeFocusedBy(growDir, 1)
-		return
-	}
-	if m.dragLinked(shrinkFallbackDir) {
-		m.resizeFocusedBy(shrinkFallbackDir, -1)
-	}
 }
 
 // dragLinked reports whether direction d has a neighbor for the focused pane

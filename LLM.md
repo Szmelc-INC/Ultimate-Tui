@@ -75,7 +75,10 @@ creack/pty, charmbracelet/x/{vt,ansi}. No plugin system by design.
   empty-pane guidance (`isEmptyPane`/`emptyPaneView`, render-time only) +
   `splice()`/`overlayGeometry` (chrome.go), **shared command registry**
   (commands.go: `commands()` = id/group/title/desc/action/keys/run; key column
-  = reverse lookup of `m.keys` via `keyLabel`; `fuzzyScore` subsequence
+  = reverse lookup of `m.keys` via `keyLabel`, minus the TUI config's own
+  keys (`isTUIKey`) — those become grpTUI entries with id = expanded key,
+  `run: act(action)`, so help lists each once and the palette runs them;
+  `fuzzyScore` subsequence
   ranker) read by both the F1 help (help.go: grouped, clamped to the frame,
   scroll + `/` filter) and the `:` command palette (palette.go: `ovPalette`,
   fuzzy rank, Tab = longest-common-prefix then selected id, Enter runs; `:`
@@ -207,10 +210,12 @@ layout. `m.ovX/Y/W/H` = the active overlay panel's bounding box, stamped by
     msg.Alt` → `handleDragMouse` (drag.go) FIRST, preempting everything below
     (this is how holding mod disables the plain right-click menu) — press
     starts `dragMove`/`dragResize` on the leaf under the cursor and focuses
-    it, `dragResize` motion calls `dragResizeAxis` (growDir first, falls back
-    to shrinking the opposite edge if growDir has no neighbor —
-    `resizeFocusedBy` in resize.go, the signed generalization of
-    `resizeFocused`) live per `dragCellsPerStep` cells moved, release either
+    it, `dragResize` motion calls `resizeFocused` — the same primitive as
+    `mod+arrow`: grow toward the direction first, fall back to shrinking the
+    opposite edge (`resizeFocusedBy(opposite(d), -1)`) only when that side
+    has no neighbor (a neighbor at `resizeFloor` = no-op); steps clamp to
+    the room left —
+    live per `dragCellsPerStep` cells moved, release either
     ends a resize or (`dragMove`) swaps
     `nodeOfLeaf(from).Pane` with `nodeOfLeaf(to).Pane` and `rebuild()`s. Non-
     drag: no-op unless `rectW/rectH == bodyDims()`. Right press → `openContext

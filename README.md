@@ -44,7 +44,7 @@ Typical first edits, all from the keyboard:
 - **split a pane** — `:` `split` `Enter`, pick side-by-side or stacked, `Enter`;
 - **put something in it** — focus the new pane, `alt+w` → **Edit** → set
   `type` to `shell` and `command` to `htop`, `Enter`;
-- **resize** — `alt+→` grows the focused pane to the right; `alt+Shift+→` swaps it with its neighbour;
+- **resize** — `alt+→` moves the focused pane's edge to the right (grows it, or shrinks it from the left when it already touches the right edge); `alt+Shift+→` swaps it with its neighbour;
 - **change the look** — `:` `theme` → `↑↓` previews live, `Enter` keeps it.
 
 ```
@@ -153,7 +153,7 @@ process, on confirm). The way out of a locked pane is `Esc` then `Ctrl+C`.
 
 | keys | does |
 |------|------|
-| `mod+↑ ↓ ← →` | grow the focused pane toward that edge, taking the space from whichever sibling sits there |
+| `mod+↑ ↓ ← →` | resize the focused pane that way: grow it toward that edge (taking space from the sibling there), or — flush against that edge — shrink it from the opposite one. Works for any pane, in every direction, NAV or locked |
 | `mod+Shift+↑ ↓ ← →` | swap the focused pane with that same neighbor |
 | `mod+s` | flip the focused pane's enclosing split between row / column |
 | `mod+= / mod+- / mod+0` | **content** zoom — bigger/smaller/reset glyphs for the focused pane (currently `text` panes only; see below) — does **not** resize the pane |
@@ -166,10 +166,12 @@ stealing an inch of screen from its neighbor.
 **`F1`** (or `?` in NAV) opens a centered popup listing every active binding —
 the engine's plus this TUI's own `keybindings`, grouped, sized to the terminal
 (scroll with `↑↓`/`PgUp`/`PgDn`/wheel) and searchable with `/`. Its key column
-is read from the live keymap, so a rebind shows up there. **`:`** (NAV) opens
+is read from the live keymap, so a rebind shows up there; the config's own
+`keybindings` are listed once, under **This TUI's own keys**. **`:`** (NAV) opens
 the **command palette**: every action by name with a one-line description and
 its key, fuzzy-matched as you type, `Tab` to complete, `Enter` to run — plus
-`go <pane title>` to jump to any pane. **`F2`** opens the control panel for *this* TUI: a
+`go <pane title>` to jump to any pane, and every one of the config's own
+`keybindings` under its key (`alt+n` → "move focus to the next pane"). **`F2`** opens the control panel for *this* TUI: a
 **Theme & style** row opens the live picker (`↑↓` preview, `←→` switch column,
 `Enter` applies and saves to the global config, `Esc` reverts), and an **Edit
 config** row opens the editor over the whole config. **`F3`** opens the

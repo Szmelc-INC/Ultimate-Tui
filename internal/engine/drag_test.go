@@ -90,7 +90,7 @@ func TestDragResizeCapsStepsPerEvent(t *testing.T) {
 // Dragging further toward a pane's flush edge (no neighbor to grow into
 // there) must not silently no-op: it falls back to shrinking the pane's
 // opposite edge instead, moving a real boundary the same raw direction —
-// see dragResizeAxis. TR is flush against the right edge of the whole
+// see resizeFocused. TR is flush against the right edge of the whole
 // layout, so dragging right on TR shrinks TR from its left edge, growing TL.
 func TestDragResizeFallsBackToOppositeEdgeAtLayoutBoundary(t *testing.T) {
 	m := mkModel(t, resizeGridSrc)
