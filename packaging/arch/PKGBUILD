@@ -39,6 +39,11 @@ check() {
   HOME="$srcdir" go test ./...
 }
 
+# After install:
+#   ultui demo             # guided first-run tour (config embedded in the binary)
+#   ultui new my.json      # write a starter config to edit (never overwrites)
+#   ultui my.json          # run it (same as `ultui run my.json`)
+# The example configs land in /usr/share/doc/ultui/examples/.
 package() {
   cd "$_repo"
   install -Dm755 ultui "$pkgdir/usr/bin/ultui"
