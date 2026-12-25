@@ -207,10 +207,11 @@ layout. `m.ovX/Y/W/H` = the active overlay panel's bounding box, stamped by
     msg.Alt` → `handleDragMouse` (drag.go) FIRST, preempting everything below
     (this is how holding mod disables the plain right-click menu) — press
     starts `dragMove`/`dragResize` on the leaf under the cursor and focuses
-    it, `dragResize` motion calls `dragResizeAxis` (growDir first, falls back
-    to shrinking the opposite edge if growDir has no neighbor —
-    `resizeFocusedBy` in resize.go, the signed generalization of
-    `resizeFocused`) live per `dragCellsPerStep` cells moved, release either
+    it, `dragResize` motion calls `resizeFocused` — the same primitive as
+    `mod+arrow`: grow toward the direction first, fall back to shrinking the
+    opposite edge (`resizeFocusedBy(opposite(d), -1)`) when that side has no
+    neighbor or no room above `resizeFloor`; steps clamp to the room left —
+    live per `dragCellsPerStep` cells moved, release either
     ends a resize or (`dragMove`) swaps
     `nodeOfLeaf(from).Pane` with `nodeOfLeaf(to).Pane` and `rebuild()`s. Non-
     drag: no-op unless `rectW/rectH == bodyDims()`. Right press → `openContext

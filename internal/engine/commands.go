@@ -85,10 +85,10 @@ func (m *Model) commands() []command {
 		{id: "menu", group: grpFind, action: actContext, keys: "right-click", title: "Pane menu", desc: "stop · restart · refresh · split · close · edit", run: act(actContext)},
 
 		// Arrange panes.
-		{id: "resize-left", group: grpArrange, action: actResizeLeft, title: "Grow left", desc: "grow the pane toward its left edge", run: act(actResizeLeft)},
-		{id: "resize-right", group: grpArrange, action: actResizeRight, title: "Grow right", desc: "grow the pane toward its right edge", run: act(actResizeRight)},
-		{id: "resize-up", group: grpArrange, action: actResizeUp, title: "Grow up", desc: "grow the pane toward its top edge", run: act(actResizeUp)},
-		{id: "resize-down", group: grpArrange, action: actResizeDown, title: "Grow down", desc: "grow the pane toward its bottom edge", run: act(actResizeDown)},
+		{id: "resize-left", group: grpArrange, action: actResizeLeft, title: "Resize left", desc: "move the pane's edge left (grow, or shrink at the edge)", run: act(actResizeLeft)},
+		{id: "resize-right", group: grpArrange, action: actResizeRight, title: "Resize right", desc: "move the pane's edge right (grow, or shrink at the edge)", run: act(actResizeRight)},
+		{id: "resize-up", group: grpArrange, action: actResizeUp, title: "Resize up", desc: "move the pane's edge up (grow, or shrink at the edge)", run: act(actResizeUp)},
+		{id: "resize-down", group: grpArrange, action: actResizeDown, title: "Resize down", desc: "move the pane's edge down (grow, or shrink at the edge)", run: act(actResizeDown)},
 		{id: "swap-left", group: grpArrange, action: actSwapLeft, title: "Swap left", desc: "swap places with the pane on the left", run: act(actSwapLeft)},
 		{id: "swap-right", group: grpArrange, action: actSwapRight, title: "Swap right", desc: "swap places with the pane on the right", run: act(actSwapRight)},
 		{id: "swap-up", group: grpArrange, action: actSwapUp, title: "Swap up", desc: "swap places with the pane above", run: act(actSwapUp)},

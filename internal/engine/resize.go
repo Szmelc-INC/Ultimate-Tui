@@ -8,7 +8,8 @@ import (
 	"github.com/silverx/ultimate-tui/internal/config"
 )
 
-// mod+arrows resize the focused pane; mod+shift+arrows swap it with its
+// mod+arrows resize the focused pane (any pane, any direction — see
+// resizeFocused); mod+shift+arrows swap it with its
 // neighbor in that direction; mod+s flips its enclosing split's orientation.
 // This replaces the old zoom-as-pane-size behaviour (item 10 in the request
 // that drove this file) — mod+=/-/0 is now a per-pane *content* zoom
@@ -136,33 +137,54 @@ func resizePercents(chain []ancestorLink, upto, bw, bh int) []int {
 	return pct
 }
 
-// resizeFocused grows the focused pane toward d's edge by resizeStep percent,
-// taking the space from the neighbor found by findResizeLink. A no-op if the
-// pane is already at that edge of the whole layout, or if the neighbor is
-// already at resizeFloor. mod+arrow always grows (n=1) — see resizeFocusedBy
-// for the signed primitive mouse-drag needs.
-func (m *Model) resizeFocused(d direction) { m.resizeFocusedBy(d, 1) }
+// resizeFocused moves one of the focused pane's edges one step toward d's
+// side, whatever the pane's position: it grows the pane toward d when there
+// is a neighbor there with room to give, and otherwise shrinks it from its
+// opposite edge — the boundary on the far side moves d's way instead. That is
+// tmux's resize-pane semantics and what makes mod+arrow work for any pane in
+// every direction (TODO.md bug 1): a pane flush against the right edge of the
+// layout used to ignore mod+right entirely. Only a pane with no split on d's
+// axis anywhere up its chain (a full-height pane and up/down) is a no-op.
+// Mouse drag uses the same primitive (drag.go), so keyboard and mouse agree.
+// Reports whether anything changed.
+func (m *Model) resizeFocused(d direction) bool {
+	if m.resizeFocusedBy(d, 1) {
+		return true
+	}
+	return m.resizeFocusedBy(opposite(d), -1)
+}
 
-// resizeFocusedBy is resizeFocused generalized to a signed step count: n>0
-// grows the focused pane toward d's edge (taking from the d-side neighbor,
-// same as resizeFocused); n<0 shrinks the focused pane from d's edge instead,
-// giving the freed space to that same neighbor — the same boundary moving
-// the same way, just described from the focused pane's other side. This is
-// what lets mouse-drag resize (drag.go) do something useful when the pane
-// grabbed has no neighbor to grow into on the dragged side but does have one
-// on the opposite side: shrinking that opposite edge moves a real boundary
-// in the direction the mouse moved, rather than silently refusing. mod+arrow
-// never shrinks (always n=1) so keyboard resize keeps its documented
-// grow-only semantics unchanged. Mutates Child.Size in place — render()
-// re-parses Size every frame, so no rebuild() is needed.
-func (m *Model) resizeFocusedBy(d direction, n int) {
+// opposite is the arrow pointing the other way.
+func opposite(d direction) direction {
+	switch d {
+	case dirUp:
+		return dirDown
+	case dirDown:
+		return dirUp
+	case dirLeft:
+		return dirRight
+	}
+	return dirLeft
+}
+
+// resizeFocusedBy is the signed primitive under resizeFocused: n>0 grows the
+// focused pane toward d's edge (taking from the d-side neighbor found by
+// findResizeLink); n<0 shrinks the focused pane from d's edge instead, giving
+// the freed space to that same neighbor — the same boundary moving the same
+// way, just described from the focused pane's other side. The step is
+// clamped to whatever the giving side has above resizeFloor, so a thin
+// neighbor (a 3-row header pinned to a few percent) still yields its last
+// cells instead of refusing a whole step; only zero room is a refusal.
+// Mutates Child.Size in place — render() re-parses Size every frame, so no
+// rebuild() is needed. Reports whether any size changed.
+func (m *Model) resizeFocusedBy(d direction, n int) bool {
 	if n == 0 {
-		return
+		return false
 	}
 	lf := m.leaves[m.focus]
 	ci, nb, ok := findResizeLink(lf, d)
 	if !ok {
-		return
+		return false
 	}
 	link := lf.chain[ci]
 	bw, bh := m.rectW, m.rectH
@@ -170,21 +192,30 @@ func (m *Model) resizeFocusedBy(d direction, n int) {
 		bw, bh = m.bodyDims()
 	}
 	pct := resizePercents(lf.chain, ci, bw, bh)
-	step := n * resizeStep
-	if step > 0 {
-		if pct[nb]-step < resizeFloor {
-			return
-		}
-	} else {
-		if pct[link.idx]+step < resizeFloor {
-			return
-		}
+	giver := nb // the side that loses space
+	if n < 0 {
+		giver = link.idx
+	}
+	step := min(absInt(n)*resizeStep, pct[giver]-resizeFloor)
+	if step <= 0 {
+		return false
+	}
+	if n < 0 {
+		step = -step
 	}
 	pct[link.idx] += step
 	pct[nb] -= step
 	for i := range link.split.Children {
 		link.split.Children[i].Size = strconv.Itoa(pct[i]) + "%"
 	}
+	return true
+}
+
+func absInt(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
 }
 
 // swapFocused exchanges the focused pane with its neighbor in direction d —

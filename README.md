@@ -44,7 +44,7 @@ Typical first edits, all from the keyboard:
 - **split a pane** — `:` `split` `Enter`, pick side-by-side or stacked, `Enter`;
 - **put something in it** — focus the new pane, `alt+w` → **Edit** → set
   `type` to `shell` and `command` to `htop`, `Enter`;
-- **resize** — `alt+→` grows the focused pane to the right; `alt+Shift+→` swaps it with its neighbour;
+- **resize** — `alt+→` moves the focused pane's edge to the right (grows it, or shrinks it from the left when it already touches the right edge); `alt+Shift+→` swaps it with its neighbour;
 - **change the look** — `:` `theme` → `↑↓` previews live, `Enter` keeps it.
 
 ```
@@ -153,7 +153,7 @@ process, on confirm). The way out of a locked pane is `Esc` then `Ctrl+C`.
 
 | keys | does |
 |------|------|
-| `mod+↑ ↓ ← →` | grow the focused pane toward that edge, taking the space from whichever sibling sits there |
+| `mod+↑ ↓ ← →` | resize the focused pane that way: grow it toward that edge (taking space from the sibling there), or — flush against that edge — shrink it from the opposite one. Works for any pane, in every direction, NAV or locked |
 | `mod+Shift+↑ ↓ ← →` | swap the focused pane with that same neighbor |
 | `mod+s` | flip the focused pane's enclosing split between row / column |
 | `mod+= / mod+- / mod+0` | **content** zoom — bigger/smaller/reset glyphs for the focused pane (currently `text` panes only; see below) — does **not** resize the pane |
