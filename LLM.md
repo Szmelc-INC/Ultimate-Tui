@@ -1,6 +1,6 @@
 # LLM.md — ULTIMATE TUI, compressed for coding agents
 
-Status: MVP. Go module `github.com/silverx/ultimate-tui`, Go 1.26. Direct deps:
+Status: MVP. Go module `github.com/sernik77/ultimate-tui`, Go 1.26. Direct deps:
 bubbletea, lipgloss, bubbles (viewport, textinput, list), huh, glamour,
 creack/pty, charmbracelet/x/{vt,ansi}. No plugin system by design.
 

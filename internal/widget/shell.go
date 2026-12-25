@@ -12,7 +12,7 @@ import (
 	"github.com/charmbracelet/x/vt"
 	"github.com/creack/pty"
 
-	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/config"
 )
 
 func init() { Register("shell", newShell) }

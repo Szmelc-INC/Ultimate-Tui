@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/config"
 )
 
 func TestCommandWidgetCapturesOutput(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/silverx/ultimate-tui/internal/config"
-	"github.com/silverx/ultimate-tui/internal/widget"
+	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/widget"
 )
 
 // recZoomWidget records every SetZoom call — used to pin that mod+=/-/0

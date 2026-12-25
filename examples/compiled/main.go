@@ -14,8 +14,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/silverx/ultimate-tui/internal/config"
-	"github.com/silverx/ultimate-tui/internal/engine"
+	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/engine"
 )
 
 //go:embed app.json
