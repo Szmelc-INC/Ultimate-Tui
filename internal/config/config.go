@@ -149,6 +149,13 @@ func Parse(data []byte) (*Config, error) {
 	return &c, nil
 }
 
+// WidgetKinds lists the registered widget types for error messages. The
+// widget package sets it from its init (config cannot import widget — the
+// import direction is widget → config), so the "type is required" error
+// always names exactly what this binary can build, never a hand-kept list.
+// Nil (a config-only build) just leaves the list out.
+var WidgetKinds func() []string
+
 // Validate checks structural invariants that JSON typing cannot.
 func (c *Config) Validate() error {
 	if strings.TrimSpace(c.Name) == "" {
@@ -167,7 +174,12 @@ func validateNode(n *Node, path string) error {
 		return fmt.Errorf("%s: node has neither \"children\" nor \"pane\"", path)
 	case isLeaf:
 		if strings.TrimSpace(n.Pane.Type) == "" {
-			return fmt.Errorf("%s.pane: \"type\" is required (one of: text, markdown, command, shell, input, list, form)", path)
+			if WidgetKinds != nil {
+				if kinds := WidgetKinds(); len(kinds) > 0 {
+					return fmt.Errorf("%s.pane: \"type\" is required (one of: %s)", path, strings.Join(kinds, ", "))
+				}
+			}
+			return fmt.Errorf("%s.pane: \"type\" is required", path)
 		}
 		return nil
 	default:

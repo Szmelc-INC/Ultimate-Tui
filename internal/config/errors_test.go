@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/silverx/ultimate-tui/internal/widget"
 )
 
 func TestParseErrorsPointAtLineAndColumn(t *testing.T) {
@@ -20,7 +21,7 @@ func TestParseErrorsPointAtLineAndColumn(t *testing.T) {
 		{"truncated", `{"name": "x", "layout": {`, []string{"ends too early"}},
 		{"empty", ``, []string{"file is empty"}},
 		{"no name", `{"layout": {"pane": {"type": "text"}}}`, []string{`"name" is required`, `"name": "my-tui"`}},
-		{"no type", `{"name": "x", "layout": {"pane": {}}}`, []string{`"type" is required`, "text, markdown"}},
+		{"no type", `{"name": "x", "layout": {"pane": {}}}`, []string{`"type" is required`, "one of: "}},
 	}
 	for _, c := range cases {
 		_, err := config.Parse([]byte(c.src))
@@ -32,6 +33,26 @@ func TestParseErrorsPointAtLineAndColumn(t *testing.T) {
 				t.Errorf("%s: %q lacks %q", c.name, err.Error(), w)
 			}
 		}
+	}
+}
+
+func fakeKind(*config.Pane) (widget.Widget, error) { return nil, nil }
+
+// The "type is required" error lists the widget registry, not a hard-coded
+// list: every registered kind appears, including one registered only here.
+func TestMissingTypeListsRegisteredKinds(t *testing.T) {
+	widget.Register("zz-test-kind", fakeKind)
+	_, err := config.Parse([]byte(`{"name": "x", "layout": {"pane": {}}}`))
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	for _, k := range widget.Kinds() {
+		if !strings.Contains(err.Error(), k) {
+			t.Errorf("%q lacks registered kind %q", err.Error(), k)
+		}
+	}
+	if !strings.Contains(err.Error(), "zz-test-kind") {
+		t.Errorf("%q lacks the test-only kind", err.Error())
 	}
 }
 
