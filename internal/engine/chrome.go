@@ -6,8 +6,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/silverx/ultimate-tui/internal/config"
-	"github.com/silverx/ultimate-tui/internal/widget"
+	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/widget"
 )
 
 // barHint is one key chip in the status bar. prio decides what survives on

@@ -1,4 +1,4 @@
-module github.com/silverx/ultimate-tui
+module github.com/sernik77/ultimate-tui
 
 go 1.26.6
 

@@ -5,7 +5,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/config"
 )
 
 // mod+arrows resize the focused pane (any pane, any direction — see

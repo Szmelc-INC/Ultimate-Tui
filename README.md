@@ -339,3 +339,17 @@ nix develop          # dev shell inside a clone
 ```
 
 Then run `ultui --help`.
+
+## Embedding in another bubbletea program
+
+Package `github.com/sernik77/ultimate-tui/ultui` runs a layout as a component
+of a host program (szmelc-core's OS dashboard uses it):
+
+```go
+m, err := ultui.New(layoutJSON) // same JSON as `ultui run`, global ultui options apply
+cmd := m.Init()
+cmd = m.Update(tea.WindowSizeMsg{Width: w, Height: h}) // the area the layout gets
+out := m.View()
+// a confirmed quit arrives as ultui.ExitMsg instead of tea.Quit
+m.Close() // stop child processes
+```

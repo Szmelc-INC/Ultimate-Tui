@@ -3,8 +3,8 @@ package engine
 import (
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/silverx/ultimate-tui/internal/config"
-	"github.com/silverx/ultimate-tui/internal/widget"
+	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/widget"
 )
 
 // rebuild re-derives the whole pane tree (m.root, m.leaves) from m.cfg after

@@ -3,7 +3,7 @@ package engine
 import (
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/silverx/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/config"
 )
 
 // Run builds and runs a program for cfg with the default runner options.

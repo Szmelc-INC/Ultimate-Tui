@@ -3,7 +3,7 @@ package engine
 import (
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/silverx/ultimate-tui/internal/widget"
+	"github.com/sernik77/ultimate-tui/internal/widget"
 )
 
 // overlayKind is the modal layer drawn on top of the pane tree. At most one is

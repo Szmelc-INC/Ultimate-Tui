@@ -7,8 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/silverx/ultimate-tui/internal/config"
-	"github.com/silverx/ultimate-tui/internal/engine"
+	"github.com/sernik77/ultimate-tui/internal/config"
+	"github.com/sernik77/ultimate-tui/internal/engine"
 )
 
 // Pins the "mod+" rewrite: the whole modifier contract rests on this encoding.
