@@ -32,3 +32,27 @@ func TestEmbed(t *testing.T) {
 		t.Error("broken JSON validated")
 	}
 }
+
+type clock struct{ n int }
+
+func (c *clock) Init() tea.Cmd              { return nil }
+func (c *clock) Update(msg tea.Msg) tea.Cmd { c.n++; return nil }
+func (c *clock) View(w, h int) string       { return "go widget\ntoo\nmany\nlines\nhere" }
+
+func TestGoWidget(t *testing.T) {
+	Register("test-clock", func(p Pane) (Widget, error) { return &clock{}, nil })
+	m, err := New([]byte(`{"name":"t","layout":{"pane":{"type":"test-clock","title":" clock"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	m.Init()
+	m.Update(tea.WindowSizeMsg{Width: 30, Height: 6})
+	v := m.View()
+	if !strings.Contains(v, "go widget") || !strings.Contains(v, "clock") {
+		t.Errorf("view:\n%s", v)
+	}
+	if got := len(strings.Split(exact("a\nb\nc", 4, 2), "\n")); got != 2 {
+		t.Errorf("exact kept %d lines, want 2", got)
+	}
+}
