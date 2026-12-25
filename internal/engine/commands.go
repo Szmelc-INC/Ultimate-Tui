@@ -146,8 +146,10 @@ func (m *Model) commands() []command {
 		})
 	}
 
-	// The config's own bindings: shown under their own heading, described by
-	// the registry title of the action they name when it is a known one.
+	// The config's own bindings: listed once, under their own heading (the
+	// built-in rows' key column leaves them out — see keyLabel), described by
+	// the registry entry of the action they name when it is a known one, and
+	// runnable from the ":" palette under their key (id = the expanded key).
 	known := map[string]command{}
 	for _, c := range cmds {
 		if c.action != "" {
@@ -163,25 +165,39 @@ func (m *Model) commands() []command {
 	sort.Strings(tk)
 	for _, k := range tk {
 		a := m.tuiKeys[k]
-		desc := a
+		key := expandMod(k, mod)
+		title, desc := a, a
 		if c, ok := known[a]; ok && c.desc != "" {
-			desc = c.desc + "  (" + a + ")"
+			title, desc = c.title, c.desc+"  ("+a+")"
 		}
-		cmds = append(cmds, command{group: grpTUI, keys: expandMod(k, mod), desc: desc})
+		cmds = append(cmds, command{id: key, group: grpTUI, keys: key, title: title, desc: desc, run: act(a)})
 	}
 	return cmds
 }
 
+// isTUIKey reports whether an (expanded) key is bound by the TUI config
+// itself — those are listed under "This TUI's own keys", so keyLabel leaves
+// them out of the built-in rows to keep each key in help exactly once.
+func (m *Model) isTUIKey(key string) bool {
+	for k := range m.tuiKeys {
+		if expandMod(k, m.mod) == key {
+			return true
+		}
+	}
+	return false
+}
+
 // keyLabel is the key column for a command: its fixed keys label, plus every
 // key currently bound to its action (reverse lookup of m.keys — so rebinds
-// from the global or TUI config are reflected). At most two bound keys are
+// from the global config are reflected; the TUI config's own keys are left
+// out here and listed once under grpTUI instead). At most two bound keys are
 // shown, shortest first, to keep the column narrow.
 func (m *Model) keyLabel(c command) string {
 	var parts []string
 	if c.action != "" {
 		var bound []string
 		for k, a := range m.keys {
-			if a == c.action {
+			if a == c.action && !m.isTUIKey(k) {
 				bound = append(bound, k)
 			}
 		}

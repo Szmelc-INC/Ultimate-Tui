@@ -166,10 +166,12 @@ stealing an inch of screen from its neighbor.
 **`F1`** (or `?` in NAV) opens a centered popup listing every active binding —
 the engine's plus this TUI's own `keybindings`, grouped, sized to the terminal
 (scroll with `↑↓`/`PgUp`/`PgDn`/wheel) and searchable with `/`. Its key column
-is read from the live keymap, so a rebind shows up there. **`:`** (NAV) opens
+is read from the live keymap, so a rebind shows up there; the config's own
+`keybindings` are listed once, under **This TUI's own keys**. **`:`** (NAV) opens
 the **command palette**: every action by name with a one-line description and
 its key, fuzzy-matched as you type, `Tab` to complete, `Enter` to run — plus
-`go <pane title>` to jump to any pane. **`F2`** opens the control panel for *this* TUI: a
+`go <pane title>` to jump to any pane, and every one of the config's own
+`keybindings` under its key (`alt+n` → "move focus to the next pane"). **`F2`** opens the control panel for *this* TUI: a
 **Theme & style** row opens the live picker (`↑↓` preview, `←→` switch column,
 `Enter` applies and saves to the global config, `Esc` reverts), and an **Edit
 config** row opens the editor over the whole config. **`F3`** opens the

@@ -75,7 +75,10 @@ creack/pty, charmbracelet/x/{vt,ansi}. No plugin system by design.
   empty-pane guidance (`isEmptyPane`/`emptyPaneView`, render-time only) +
   `splice()`/`overlayGeometry` (chrome.go), **shared command registry**
   (commands.go: `commands()` = id/group/title/desc/action/keys/run; key column
-  = reverse lookup of `m.keys` via `keyLabel`; `fuzzyScore` subsequence
+  = reverse lookup of `m.keys` via `keyLabel`, minus the TUI config's own
+  keys (`isTUIKey`) — those become grpTUI entries with id = expanded key,
+  `run: act(action)`, so help lists each once and the palette runs them;
+  `fuzzyScore` subsequence
   ranker) read by both the F1 help (help.go: grouped, clamped to the frame,
   scroll + `/` filter) and the `:` command palette (palette.go: `ovPalette`,
   fuzzy rank, Tab = longest-common-prefix then selected id, Enter runs; `:`
