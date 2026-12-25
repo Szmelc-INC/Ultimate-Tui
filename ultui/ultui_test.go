@@ -56,3 +56,14 @@ func TestGoWidget(t *testing.T) {
 		t.Errorf("exact kept %d lines, want 2", got)
 	}
 }
+
+func TestHostTheme(t *testing.T) {
+	m, err := New([]byte(`{"name":"t","layout":{"pane":{"type":"text","title":" x","content":"hi"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	m.Update(tea.WindowSizeMsg{Width: 20, Height: 5})
+	m.Theme(Colors{Accent: "#ff0000", Subtle: "#00ff00"})
+	_ = m.View() // must not panic; colours depend on the terminal profile
+}
