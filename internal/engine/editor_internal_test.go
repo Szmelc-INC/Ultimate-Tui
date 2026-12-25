@@ -61,9 +61,9 @@ func TestApplyEditPreservesListItemsAcrossUnrelatedEdit(t *testing.T) {
 }
 
 // A widget-affecting edit (content change) replaces lf.w with a fresh
-// instance; the leaf's content-zoom level must survive it, so the rebuilt
-// pane renders zoomed exactly like a fresh pane zoomed to the same level
-// (see advisor review: mod+- would otherwise make the pane bigger).
+// instance; the leaf's buffered content-zoom level must carry over onto that
+// new instance, not silently reset to unzoomed while the leaf still reports
+// the old level (see advisor review: mod+- would then make the pane bigger).
 func TestApplyEditReappliesContentZoomToRebuiltWidget(t *testing.T) {
 	m := mkModel(t, oneText)
 	m.setContentZoom(0, 3)
@@ -71,21 +71,30 @@ func TestApplyEditReappliesContentZoomToRebuiltWidget(t *testing.T) {
 	m.openPaneEditor(0)
 	m.eb.content = "changed" // widget-affecting -> applyEdit rebuilds lf.w
 	_ = m.applyEdit()
-	if z := m.leaves[0].contentZoom; z != 3 {
-		t.Fatalf("contentZoom after rebuild = %d, want 3", z)
-	}
 
-	fresh := mkModel(t, strings.Replace(oneText, `"hi"`, `"changed"`, 1))
-	unzoomed := fresh.View()
-	fresh.setContentZoom(0, 3)
-	want := fresh.View()
-	m.overlay = ovNone // applyEdit leaves the editor open; compare the panes only
-	got := m.View()
-	if got == unzoomed {
-		t.Fatal("rebuilt pane renders unzoomed")
+	// text implements widget.Zoomer; compare the rebuilt widget's rendering
+	// against a plain unzoomed instance and against one with SetZoom(3)
+	// applied directly, rather than reaching into unexported fields.
+	unzoomed, err := widget.New(&config.Pane{Type: "text", Content: "changed"})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if got != want {
-		t.Fatal("rebuilt pane does not render like a fresh pane at the same zoom")
+	want, err := widget.New(&config.Pane{Type: "text", Content: "changed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	z, ok := want.(widget.Zoomer)
+	if !ok {
+		t.Fatal("text widget does not implement widget.Zoomer")
+	}
+	z.SetZoom(3)
+
+	got := m.leaves[0].w.View(40, 10)
+	if got == unzoomed.View(40, 10) {
+		t.Fatal("rebuilt widget did not carry over the buffered content-zoom level (renders unzoomed)")
+	}
+	if got != want.View(40, 10) {
+		t.Fatal("rebuilt widget's rendering does not match SetZoom(3) applied directly")
 	}
 }
 

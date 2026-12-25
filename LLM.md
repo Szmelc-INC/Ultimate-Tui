@@ -43,8 +43,8 @@ creack/pty, charmbracelet/x/{vt,ansi}. No plugin system by design.
   confirmed locked Ctrl+C; shell impl sets `exited` + "process killed"
   note), `StreamMsg` (endless read-loop msg marker), `ScrollProgress`
   (`ScrollFraction() float64` 0..1 → engine appends `NN%` to the pane title),
-  `Zoomer` (`SetZoom(level int)` — opt-out of the engine's generic
-  content-zoom resample; no built-in widget implements it),
+  `Zoomer` (`SetZoom(level int)` — per-pane content scale, `mod+=/-/0`; `text`
+  implements it via `bigfont.go`'s 3x5 block-glyph font, nothing else does),
   `Styler` (`SetStyles(widget.Styles)` — resolved theme colors, pushed every
   frame by `renderLeaf` before `View`, same idiom as size above but for
   color; `widget.Styles`/`Styler` live in `widget` since it can't import
@@ -146,15 +146,9 @@ buffered inside a locked raw pane. `m.overlay`
 → theme picker → Esc/Enter returns to whichever opened it). `m.ctxLeaf` = the
 leaf the context menu / editor targets, captured at open time (not re-read from
 `m.focus`); `-1` is a valid value meaning "dead space" (the New-pane menu).
-`leaf.contentZoom` = per-pane content-scale level (0 = 100%, +1 = +25%, negative
-= zoomed out; clamp `contentZoomMin`..`contentZoomMax` = 50%..300%). `renderLeaf`
-wraps the body `view` in `zoomedView` (zoom.go): render at `w/scale x h/scale`,
-`parseCells` (x/ansi `DecodeSequence`, SGR carried across lines, other escapes
-dropped) → nearest-neighbour `resample` to exactly `w x h` (wide graphemes only
-when both halves land adjacent, else a space; condensing folds rows preferring
-the first non-blank). Title row unscaled, `zoom NN%` appended. A
-`widget.Zoomer` skips the resample and gets `SetZoom(level)`. Nothing to do
-with layout. `m.ovX/Y/W/H` = the active overlay panel's bounding box, stamped by
+`leaf.contentZoom` = per-pane content-scale level (0=unscaled), forwarded to
+the widget via the optional `widget.Zoomer` interface — nothing to do with
+layout. `m.ovX/Y/W/H` = the active overlay panel's bounding box, stamped by
 `splice()` every render, used by `handleOverlayMouse` to hit-test clicks.
 `m.dragMode` (`dragNone|dragMove|dragResize`) + `m.dragLeaf`/`dragLastX`/
 `dragLastY` = mod+drag state (drag.go). `m.themeMemo` caches the resolved

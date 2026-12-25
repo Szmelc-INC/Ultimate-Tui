@@ -114,7 +114,7 @@ covered.
 
 | type      | keys                      | notes |
 |-----------|---------------------------|-------|
-| `text`    | `content`                 | static text, scrolls if it overflows |
+| `text`    | `content`                 | static text, scrolls if it overflows. Also the one widget that supports content zoom (`mod+=/-/0`) — big block-glyph rendering, not a resize |
 | `markdown`| `content` or `file`, `markdownStyle` (opt) | renders Markdown with **glamour** — headings, tables, blockquotes, syntax-highlighted code. Lock the pane to scroll. `markdownStyle`: `dark` (default, also what `auto`/`""` resolve to) · `light` · `dracula` · `tokyo-night` · `pink` · `ascii` · `notty`. A relative `file` is resolved against ultui's working directory, and `validate` fails if it is missing. |
 | `command` | `command`, `shell` (opt)  | runs the command **once**, shows combined stdout+stderr, scrollable |
 | `shell`   | `command`, `shell` (opt)  | a **real interactive process** on a pty — `htop`, `vim`, `cmatrix`, `$SHELL`. Output goes through a VT emulator; keystrokes are forwarded to the child |
@@ -156,7 +156,7 @@ process, on confirm). The way out of a locked pane is `Esc` then `Ctrl+C`.
 | `mod+↑ ↓ ← →` | resize the focused pane that way: grow it toward that edge (taking space from the sibling there), or — flush against that edge — shrink it from the opposite one. Works for any pane, in every direction, NAV or locked |
 | `mod+Shift+↑ ↓ ← →` | swap the focused pane with that same neighbor |
 | `mod+s` | flip the focused pane's enclosing split between row / column |
-| `mod+= / mod+- / mod+0` | **content** zoom of the focused pane, any widget (shells too), in 25% steps from 50% to 300% (`zoom NN%` in the title) — does **not** resize the pane or touch the others. A terminal can't draw half a cell, so it's a magnifier: zoomed in, cells repeat; zoomed out, the pane shows more by skipping cells (lossy) |
+| `mod+= / mod+- / mod+0` | **content** zoom — bigger/smaller/reset glyphs for the focused pane (currently `text` panes only; see below) — does **not** resize the pane |
 
 Resize and content zoom are deliberately separate: put a pane full of tiny
 print next to a pane with a couple of huge words, resize the tiny-print pane
@@ -309,6 +309,8 @@ examples/         hello · dashboard · responsive · keys · sysmon · pretty �
 Not built yet, roughly in priority order:
 
 - Mouse forwarded *into* `shell` children (SGR sequences to the pty)
+- Content zoom (`mod+=/-/0`) for widgets other than `text` — `markdown`/
+  `command`/`shell`/`input`/`list`/`form` currently ignore it
 - Terminal-query responses (DA/CPR) forwarded to `shell` children — blocked on
   an `x/vt` concurrency limitation
 - Live/streaming and periodic `command` refresh

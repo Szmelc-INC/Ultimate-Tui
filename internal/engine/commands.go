@@ -104,9 +104,9 @@ func (m *Model) commands() []command {
 	// Focused pane.
 	cmds = append(cmds,
 		command{id: "edit-pane", group: grpPane, title: "Edit pane", desc: "change type, title, content, command, size", run: ctxRun(ctxEdit)},
-		command{id: "zoom-in", group: grpPane, action: actZoomIn, title: "Zoom in", desc: "magnify this pane's content (any pane, 25% steps)", run: act(actZoomIn)},
-		command{id: "zoom-out", group: grpPane, action: actZoomOut, title: "Zoom out", desc: "shrink this pane's content (below 100% shows more)", run: act(actZoomOut)},
-		command{id: "zoom-reset", group: grpPane, action: actZoomReset, title: "Reset zoom", desc: "back to 100%", run: act(actZoomReset)},
+		command{id: "zoom-in", group: grpPane, action: actZoomIn, title: "Zoom in", desc: "bigger text in this pane (text panes)", run: act(actZoomIn)},
+		command{id: "zoom-out", group: grpPane, action: actZoomOut, title: "Zoom out", desc: "smaller text in this pane", run: act(actZoomOut)},
+		command{id: "zoom-reset", group: grpPane, action: actZoomReset, title: "Reset zoom", desc: "back to normal text size", run: act(actZoomReset)},
 	)
 	if m.focus >= 0 && m.focus < len(m.leaves) {
 		w := m.leaves[m.focus].w

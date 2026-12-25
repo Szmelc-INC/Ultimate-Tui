@@ -39,6 +39,10 @@ const (
 	actFlipSplit   = "flip-split"
 )
 
+// contentZoomMax bounds mod+= (see actZoomIn) — the low end is always 0,
+// "smaller than one cell" has no meaning for text.
+const contentZoomMax = 4
+
 // baseBinds are merged under the global options and the TUI config (config
 // wins). "mod+" is expanded to the configured modifier before use. Ctrl+C is
 // deliberately absent — it is handled directly in handleKey (quit-confirm in
@@ -48,8 +52,8 @@ var baseBinds = map[string]string{
 	"shift+tab": actFocusPrev,
 	"f1":        actHelp,
 	"f2":        actControl,
-	// Per-pane content zoom: scales what any pane's widget draws, gradually
-	// and independent of the pane's own rectangle — see zoom.go.
+	// Per-pane content zoom: scales what a widget draws (a text pane's
+	// glyphs), independent of the pane's own rectangle — see widget.Zoomer.
 	// This is NOT pane resize (that's mod+arrows below); mixing the two up
 	// was the point-10 bug this split fixes. Both "=" and "+" are bound so an
 	// unshifted or shifted key both work.
@@ -125,11 +129,11 @@ type leaf struct {
 	// matches an arrow direction for resize / swap. Empty for the root leaf.
 	chain []ancestorLink
 
-	// contentZoom is a per-pane content-scale level (0 = unscaled, negative
-	// = zoomed out), driven by mod+=/-/0. renderLeaf resamples the widget's
-	// output to it (zoom.go) unless the widget implements widget.Zoomer, which
-	// receives the level instead. This is NOT the pane's rectangle size —
-	// that is mod+arrows (resize.go).
+	// contentZoom is a per-pane content-scale level (0 = unscaled), driven by
+	// mod+=/-/0 and forwarded to the widget through the optional
+	// widget.Zoomer interface. This is NOT the pane's rectangle size — that
+	// is mod+arrows (resize.go). A widget that doesn't implement Zoomer
+	// simply ignores it.
 	contentZoom int
 
 	// absolute rectangle from the last render, for mouse hit-testing and
@@ -591,16 +595,16 @@ func (m *Model) runAction(action string) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// setContentZoom clamps and records a per-pane content-zoom level (see
-// actZoomIn/-Out/-Reset above). renderLeaf applies it to any widget by
-// resampling its output (zoom.go); a widget implementing widget.Zoomer gets
-// the level forwarded instead and scales itself.
+// setContentZoom clamps and applies a per-pane content-zoom level, forwarding
+// it to the widget if it implements widget.Zoomer (see actZoomIn/-Out/-Reset
+// above). Widgets that don't implement it simply ignore zoom — there is no
+// generic way to scale a pty's own cell output.
 func (m *Model) setContentZoom(idx, level int) {
 	if idx < 0 || idx >= len(m.leaves) {
 		return
 	}
 	lf := m.leaves[idx]
-	lf.contentZoom = clampInt(level, contentZoomMin, contentZoomMax)
+	lf.contentZoom = clampInt(level, 0, contentZoomMax)
 	if z, ok := lf.w.(widget.Zoomer); ok {
 		z.SetZoom(lf.contentZoom)
 	}
@@ -854,9 +858,6 @@ func (m *Model) renderLeaf(lf *leaf, w, h int) string {
 			}
 		}
 	}
-	if lf.title != "" && lf.contentZoom != 0 {
-		title = strings.TrimSpace(title) + fmt.Sprintf("  zoom %d%%", zoomPercent(lf.contentZoom))
-	}
 	if focused && m.locked {
 		title = strings.TrimSpace(title + "  " + th.bullet + " LOCKED")
 	}
@@ -878,10 +879,6 @@ func (m *Model) renderLeaf(lf *leaf, w, h int) string {
 	view := lf.w.View
 	if isEmptyPane(lf.pane) {
 		view = m.emptyPaneView
-	}
-	if _, native := lf.w.(widget.Zoomer); lf.contentZoom != 0 && !native {
-		inner, level := view, lf.contentZoom
-		view = func(w, h int) string { return zoomedView(inner, w, h, level) }
 	}
 	var content string
 	switch {
