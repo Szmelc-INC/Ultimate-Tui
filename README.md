@@ -16,6 +16,37 @@ make build                              # -> bin/ultui
 ./bin/ultui render examples/hello.json 80x20   # one frame to stdout, no TTY
 ```
 
+### New here? Five minutes, no config needed
+
+```sh
+ultui demo              # a guided 3-pane tour, built into the binary
+ultui new my.json       # write a starter config (text + command + shell panes)
+ultui run my.json       # open it  (`ultui my.json` works too)
+ultui validate my.json  # after editing: errors say line:column and what to fix
+```
+
+Inside any TUI you only need four keys to find everything else:
+
+| press | to |
+|-------|----|
+| `↑ ↓ ← →` | move between panes (the focused one has a coloured border) |
+| `Enter` / `Esc` | lock into a pane so your keys go to it / unlock |
+| `:` | **command palette** — type a few letters (`sp` → split, `th` → theme, `go logs` → focus the "logs" pane), `Tab` completes, `Enter` runs |
+| `F1` or `?` | **every key**, grouped and scrollable; `/` searches it |
+
+The status bar always shows the keys that matter *right now* (they change when
+a pane is locked, or when it hosts a shell). An empty pane tells you how to
+fill it. `Ctrl+C` asks before quitting. Nothing is written to your config file
+unless you save in the editor (`mod+s`).
+
+Typical first edits, all from the keyboard:
+
+- **split a pane** — `:` `split` `Enter`, pick side-by-side or stacked, `Enter`;
+- **put something in it** — focus the new pane, `alt+w` → **Edit** → set
+  `type` to `shell` and `command` to `htop`, `Enter`;
+- **resize** — `alt+→` grows the focused pane to the right; `alt+Shift+→` swaps it with its neighbour;
+- **change the look** — `:` `theme` → `↑↓` previews live, `Enter` keeps it.
+
 ```
 ┌──────────────────────────┐┌────────────────────────────────┐┌────────────────────────────────┐
 │nav                       ││host                            ││disk                            │
@@ -108,7 +139,7 @@ Two modes, shown in the bottom status bar:
 
 | mode       | keys |
 |------------|------|
-| **NAV** (default) | `↑ ↓ ← →` move focus to the pane in that direction · `Tab` / `Shift+Tab` cycle · `Enter` **locks** focus into the pane · `mod+w` (or right-click) pane menu · `F1` help · `F2` this TUI's controls · `F3` global settings (NAV only) · `Ctrl+C` quit (asks first) |
+| **NAV** (default) | `↑ ↓ ← →` move focus to the pane in that direction · `Tab` / `Shift+Tab` cycle · `Enter` **locks** focus into the pane · `mod+w` (or right-click) pane menu · `:` command palette · `F1` / `?` help · `F2` this TUI's controls · `F3` global settings (NAV only) · `Ctrl+C` quit (asks first) |
 | **LOCKED** | every key goes to the pane's widget (scroll a `text` pane, drive `htop`/`vim` in a `shell` pane) · `Esc` releases · `Esc Esc` sends a literal `Esc` to a `shell` child · `Ctrl+C` kills **this pane's** process (asks first), program keeps running |
 
 `mod` is the modifier — **Alt** by default. Terminals cannot tell left Alt from
@@ -132,8 +163,13 @@ print next to a pane with a couple of huge words, resize the tiny-print pane
 bigger without touching its font, or blow up the other pane's text without
 stealing an inch of screen from its neighbor.
 
-**`F1`** opens a centered popup listing every active binding — the engine's plus
-this TUI's own `keybindings`. **`F2`** opens the control panel for *this* TUI: a
+**`F1`** (or `?` in NAV) opens a centered popup listing every active binding —
+the engine's plus this TUI's own `keybindings`, grouped, sized to the terminal
+(scroll with `↑↓`/`PgUp`/`PgDn`/wheel) and searchable with `/`. Its key column
+is read from the live keymap, so a rebind shows up there. **`:`** (NAV) opens
+the **command palette**: every action by name with a one-line description and
+its key, fuzzy-matched as you type, `Tab` to complete, `Enter` to run — plus
+`go <pane title>` to jump to any pane. **`F2`** opens the control panel for *this* TUI: a
 **Theme & style** row opens the live picker (`↑↓` preview, `←→` switch column,
 `Enter` applies and saves to the global config, `Esc` reverts), and an **Edit
 config** row opens the editor over the whole config. **`F3`** opens the
@@ -253,13 +289,15 @@ internal/engine   layout math, bubbletea model, focus-lock + mouse routing,
                   identity-preserving tree rebuild (rebuild.go), resize /
                   swap / flip-split (resize.go), Split / Close / New pane
                   (split.go), mod+drag move/resize (drag.go),
-                  overlays: F1 help / Ctrl+C confirm (overlay.go) + F2 control
+                  shared command registry (commands.go) behind the F1 help
+                  (help.go) and the ":" command palette (palette.go),
+                  overlays: Ctrl+C confirm (overlay.go) + F2 control
                   panel (control.go) + F3 global settings (global.go) + theme
                   picker (settings.go) + pane menu (context.go) + pane/config
                   editor incl. Keybinds tab (editor.go), mouse routing for
                   every overlay (overlay_mouse.go), palettes + stylesets
                   (theme.go), status bar (chrome.go), bounded headless Snapshot
-main.go           run / validate / render / config CLI
+main.go           run / demo / new / validate / render / config CLI
 examples/         hello · dashboard · responsive · keys · sysmon · pretty ·
                   devdash · multiplex · guide · compiled/  — see examples/README.md
 ```

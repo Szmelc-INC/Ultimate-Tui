@@ -1,0 +1,42 @@
+{
+  "name": "my-tui",
+  "version": "0.1.0",
+  "keybindings": {
+    "mod+n": "focus-next"
+  },
+  "layout": {
+    "direction": "row",
+    "children": [
+      {
+        "size": "40%",
+        "pane": {
+          "type": "text",
+          "title": "notes",
+          "content": "This is a text pane. Edit this file to change it,\nor press alt+w -> Edit while this pane is focused.\n\nPane types: text, markdown, command, shell,\ninput, list, form.\n\nSizes: \"40%\", \"20\" (cells), \"*\" (the rest).\n\nKeys: arrows focus, Enter lock, Esc release,\n: commands, F1 help, Ctrl+C quit."
+        }
+      },
+      {
+        "size": "*",
+        "direction": "column",
+        "children": [
+          {
+            "size": "8",
+            "pane": {
+              "type": "command",
+              "title": "system",
+              "command": "uname -sr; date"
+            }
+          },
+          {
+            "size": "*",
+            "pane": {
+              "type": "shell",
+              "title": "shell — Enter to type, Esc to leave",
+              "command": "exec ${SHELL:-sh} -i"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

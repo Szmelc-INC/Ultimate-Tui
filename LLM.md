@@ -69,15 +69,32 @@ creack/pty, charmbracelet/x/{vt,ansi}. No plugin system by design.
   only two `theme` styles that set `Background`, not just `Foreground` — used
   by the confirm dialog's Yes/Cancel buttons and the status bar's key-hint
   badges, both `Padding(0,N)` horizontal-only since row *count* is
-  load-bearing there), status bar + `splice()`/
-  `overlayGeometry` (chrome.go), overlay enum + F1 help + Ctrl+C confirm
-  dialog + per-pane interrupt (overlay.go), mouse routing for every overlay
+  load-bearing there; `auto` also sets the optional `fill`/`onFill` pair —
+  teal #105c5c + white — for mode chip / selected row / primary button, nil
+  elsewhere = accent/modeFg), context-aware priority-dropped status bar +
+  empty-pane guidance (`isEmptyPane`/`emptyPaneView`, render-time only) +
+  `splice()`/`overlayGeometry` (chrome.go), **shared command registry**
+  (commands.go: `commands()` = id/group/title/desc/action/keys/run; key column
+  = reverse lookup of `m.keys` via `keyLabel`; `fuzzyScore` subsequence
+  ranker) read by both the F1 help (help.go: grouped, clamped to the frame,
+  scroll + `/` filter) and the `:` command palette (palette.go: `ovPalette`,
+  fuzzy rank, Tab = longest-common-prefix then selected id, Enter runs; `:`
+  and `?` are NAV-only and checked *after* `m.keys`, so a config binding
+  wins), overlay enum + Ctrl+C confirm dialog + per-pane interrupt
+  (overlay.go), mouse routing for every overlay
   (overlay_mouse.go), F2 control panel (control.go), F3 global
   settings/diagnostics panel (global.go), theme/style picker (settings.go),
   pane context menu (context.go), pane/config editor incl. Keybinds tab
   (editor.go), `Run`/`RunWithOptions` (run.go), `Snapshot`/`SnapshotWithOptions`
   (snapshot.go).
-- `main.go` — CLI: `run`, `validate`, `render`, `config`, `version`, `help`.
+- `main.go` — CLI: `run`, `demo` (embedded examples/tour.json), `new <file>`
+  (embedded examples/starter.json, O_EXCL — never overwrites), `validate`,
+  `render`, `config`, `version`, `help`; `ultui x.json` = `run x.json`;
+  `loadConfig` turns ENOENT/EISDIR/EACCES into hints; unknown subcommand gets
+  `config.Closest` "did you mean". `internal/config` `describeJSONError` maps
+  decoder errors to `line L, column C` + a fix hint (`parseError` still
+  unwraps to the json error); `config.Closest` (suggest.go) also backs
+  `widget.New`'s "did you mean" for a mistyped `type`.
   `run`/`render` load the global config via `config.LoadGlobal` →
   `engine.OptionsFromGlobal` and pass it to `*WithOptions`.
 

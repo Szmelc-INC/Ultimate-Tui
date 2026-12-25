@@ -6,7 +6,9 @@ package config
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -139,7 +141,7 @@ func Parse(data []byte) (*Config, error) {
 	dec.DisallowUnknownFields()
 	var c Config
 	if err := dec.Decode(&c); err != nil {
-		return nil, fmt.Errorf("parse: %w", err)
+		return nil, describeJSONError(data, dec.InputOffset(), err)
 	}
 	if err := c.Validate(); err != nil {
 		return nil, err
@@ -150,7 +152,7 @@ func Parse(data []byte) (*Config, error) {
 // Validate checks structural invariants that JSON typing cannot.
 func (c *Config) Validate() error {
 	if strings.TrimSpace(c.Name) == "" {
-		return fmt.Errorf("config: \"name\" is required")
+		return fmt.Errorf("config: \"name\" is required — add e.g. \"name\": \"my-tui\" at the top level")
 	}
 	return validateNode(&c.Layout, "layout")
 }
@@ -165,7 +167,7 @@ func validateNode(n *Node, path string) error {
 		return fmt.Errorf("%s: node has neither \"children\" nor \"pane\"", path)
 	case isLeaf:
 		if strings.TrimSpace(n.Pane.Type) == "" {
-			return fmt.Errorf("%s.pane: \"type\" is required", path)
+			return fmt.Errorf("%s.pane: \"type\" is required (one of: text, markdown, command, shell, input, list, form)", path)
 		}
 		return nil
 	default:
@@ -205,4 +207,77 @@ func (c *Config) Leaves() []*Pane {
 	}
 	walk(&c.Layout)
 	return out
+}
+
+// describeJSONError turns a decoder error into a message a person can act
+// on: where in the file it is (line:column, not a byte offset) and what to
+// do about it. off is the decoder's input offset when the error surfaced —
+// the best position available for errors that carry none of their own
+// (unknown keys). The "parse:" prefix and the wrapped original error are
+// kept so callers can still errors.As the underlying json error.
+func describeJSONError(data []byte, off int64, err error) error {
+	var syn *json.SyntaxError
+	var typ *json.UnmarshalTypeError
+	switch {
+	case errors.As(err, &syn):
+		line, col := lineCol(data, syn.Offset)
+		return &parseError{fmt.Sprintf("parse: line %d, column %d: %s — look for a missing comma, quote or bracket just before it", line, col, syn.Error()), err}
+	case errors.As(err, &typ):
+		line, col := lineCol(data, typ.Offset)
+		field := typ.Field
+		if field == "" {
+			field = "value"
+		}
+		return &parseError{fmt.Sprintf("parse: line %d, column %d: %q must be %s, not %s", line, col, field, jsonKind(typ.Type.Kind().String()), typ.Value), err}
+	case errors.Is(err, io.EOF):
+		return &parseError{"parse: the file is empty — a config needs at least {\"name\": \"…\", \"layout\": {…}}", err}
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return &parseError{"parse: the file ends too early — a closing } or ] is probably missing", err}
+	case strings.HasPrefix(err.Error(), "json: unknown field "):
+		key := strings.TrimPrefix(err.Error(), "json: unknown field ")
+		line, col := lineCol(data, off)
+		return &parseError{fmt.Sprintf("parse: line %d, column %d: unknown key %s — check its spelling (keys are case-sensitive; README \"Config format\" lists them)", line, col, key), err}
+	}
+	return fmt.Errorf("parse: %w", err)
+}
+
+// parseError carries a friendly message but still unwraps to the decoder's
+// own error, so errors.As(err, *json.SyntaxError) keeps working.
+type parseError struct {
+	msg string
+	err error
+}
+
+func (e *parseError) Error() string { return e.msg }
+func (e *parseError) Unwrap() error { return e.err }
+
+// jsonKind names a Go kind the way a JSON author thinks of it.
+func jsonKind(k string) string {
+	switch k {
+	case "string":
+		return "a string (in quotes)"
+	case "bool":
+		return "true or false"
+	case "slice", "array":
+		return "a list [ … ]"
+	case "struct", "map", "ptr":
+		return "an object { … }"
+	case "int", "int64", "float64", "uint":
+		return "a number"
+	}
+	return k
+}
+
+// lineCol converts a byte offset into a 1-based line and column.
+func lineCol(data []byte, off int64) (line, col int) {
+	if off < 0 {
+		off = 0
+	}
+	if off > int64(len(data)) {
+		off = int64(len(data))
+	}
+	before := data[:off]
+	line = bytes.Count(before, []byte("\n")) + 1
+	col = int(off) - (bytes.LastIndexByte(before, '\n') + 1) + 1
+	return line, col
 }

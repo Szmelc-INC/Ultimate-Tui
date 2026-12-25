@@ -345,7 +345,7 @@ func (m *Model) editorSave() tea.Cmd {
 		return cmd
 	}
 	if m.opts.SaveConfig == nil {
-		m.edErr = "no save target wired"
+		m.edErr = "nothing to save to: this TUI was not opened from a file (Enter applies edits for this session)"
 		return cmd
 	}
 	if err := m.opts.SaveConfig(m.cfg); err != nil {

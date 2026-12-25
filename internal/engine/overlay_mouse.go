@@ -36,8 +36,22 @@ func (m *Model) handleOverlayMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 
 	switch m.overlay {
 	case ovHelp:
-		if press {
-			return m.handleKey(tea.KeyMsg{Type: tea.KeyEsc})
+		switch {
+		case wheelUp:
+			m.helpScrollBy(-3)
+		case wheelDown:
+			m.helpScrollBy(3)
+		case press:
+			m.overlay = ovNone
+		}
+	case ovPalette:
+		switch {
+		case press && msg.Button == tea.MouseButtonLeft:
+			return m.paletteMouseClick(cy)
+		case wheelUp:
+			m.paletteMove(-1)
+		case wheelDown:
+			m.paletteMove(1)
 		}
 	case ovConfirm:
 		if press && msg.Button == tea.MouseButtonLeft {
