@@ -67,3 +67,32 @@ func TestHostTheme(t *testing.T) {
 	m.Theme(Colors{Accent: "#ff0000", Subtle: "#00ff00"})
 	_ = m.View() // must not panic; colours depend on the terminal profile
 }
+
+func TestAtTop(t *testing.T) {
+	m, err := New([]byte(`{"name":"t","layout":{"pane":{"type":"text","content":"x"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	m.Init()
+	m.Update(tea.WindowSizeMsg{Width: 40, Height: 8})
+	if !m.AtTop() {
+		t.Fatal("a fresh layout is not at its top level")
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if m.AtTop() {
+		t.Error("a locked pane counts as the top level")
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	if !m.AtTop() {
+		t.Error("Esc did not release the lock")
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")})
+	if m.AtTop() {
+		t.Error("an open help overlay counts as the top level")
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	if !m.AtTop() {
+		t.Error("Esc did not close the help overlay")
+	}
+}

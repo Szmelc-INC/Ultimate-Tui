@@ -351,6 +351,7 @@ cmd := m.Init()
 cmd = m.Update(tea.WindowSizeMsg{Width: w, Height: h}) // the area the layout gets
 out := m.View()
 // a confirmed quit arrives as ultui.ExitMsg instead of tea.Quit
+m.AtTop() // no pane locked, no overlay open: an Esc now is the host's (e.g. back to its tab bar)
 m.Close() // stop child processes
 ```
 
