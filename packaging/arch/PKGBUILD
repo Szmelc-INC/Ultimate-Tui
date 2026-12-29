@@ -30,7 +30,8 @@ prepare() {
 build() {
   cd "$_repo"
   export GOPATH="$srcdir/gopath" CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly -modcacherw"
-  go build -ldflags "-s -w" -o ultui .
+  # Into bin/: ./ultui is a Go package directory, so -o ultui would write into it.
+  go build -ldflags "-s -w" -o bin/ultui .
 }
 
 check() {
@@ -46,7 +47,7 @@ check() {
 # The example configs land in /usr/share/doc/ultui/examples/.
 package() {
   cd "$_repo"
-  install -Dm755 ultui "$pkgdir/usr/bin/ultui"
+  install -Dm755 bin/ultui "$pkgdir/usr/bin/ultui"
   install -Dm644 README.md DESIGN.md LLM.md -t "$pkgdir/usr/share/doc/$pkgname/"
   install -Dm644 examples/*.json examples/README.md -t "$pkgdir/usr/share/doc/$pkgname/examples/"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
