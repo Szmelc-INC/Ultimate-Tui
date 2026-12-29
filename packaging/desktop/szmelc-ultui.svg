@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Ultimate TUI</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0b0b0b" stroke="#262626" stroke-width="4"/>
+  <rect x="48" y="48" width="48" height="104" rx="10" fill="#1f8a8a"/>
+  <rect x="160" y="48" width="48" height="104" rx="10" fill="#7fffd4"/>
+  <rect x="48" y="164" width="160" height="44" rx="10" fill="#105c5c"/>
+  <path d="M66 176l12 10-12 10M90 196h22" fill="none" stroke="#7fffd4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

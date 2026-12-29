@@ -36,6 +36,7 @@ make vet ; make fmt
 ./bin/ultui render examples/pretty.json 120x40 theme=gruvbox style=double  # preview a theme/style combo headlessly
 ./bin/ultui validate examples/dashboard.json
 ./bin/ultui config                          # resolved global-config path + effective mod/statusbar/theme/style + known names
+make install [DESKTOP=1]                # program + icon + menu entry (packaging/desktop/) into ~/.local; opt-in desktop shortcut
 make compiled                           # build the go:embed static demo (examples/compiled/)
 ```
 

@@ -338,7 +338,22 @@ nix profile install github:Szmelc-INC/Ultimate-Tui
 nix develop          # dev shell inside a clone
 ```
 
-Then run `ultui --help`.
+**From a clone** (into `~/.local`, override with `PREFIX`):
+
+```sh
+make install               # program, icon and menu entry
+make install DESKTOP=1     # the same plus a shortcut on the desktop
+make desktop-shortcut      # only the shortcut
+```
+
+Then run `ultui --help`, or start **Ultimate TUI** from the application menu: it opens
+the guided tour (`ultui demo`).
+
+The packages never touch your desktop. To add a shortcut after installing the Arch package:
+
+```sh
+install -Dm755 /usr/share/applications/szmelc-ultui.desktop -t "$(xdg-user-dir DESKTOP)"
+```
 
 ## Embedding in another bubbletea program
 

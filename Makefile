@@ -2,10 +2,30 @@ BINARY := ultui
 PKG    := ./...
 EXAMPLE ?= examples/dashboard.json
 
-.PHONY: build test race test-one vet fmt tidy run validate render config compiled clean
+PREFIX  ?= $(HOME)/.local
+APPDIR   = $(PREFIX)/share/applications
+ICONDIR  = $(PREFIX)/share/icons/hicolor
+# The file name matches the launcher Szmelc Core writes per user.
+LAUNCHER = szmelc-ultui.desktop
+# DESKTOP=1 makes `make install` also put a shortcut on the desktop.
+DESKTOP ?=
+
+.PHONY: build install desktop-shortcut test race test-one vet fmt tidy run validate render config compiled clean
 
 build: ## compile the ultui runtime into bin/
 	go build -o bin/$(BINARY) .
+
+install: build ## install the program, icon and menu entry into PREFIX (DESKTOP=1: desktop shortcut too)
+	install -Dm755 bin/$(BINARY) "$(PREFIX)/bin/$(BINARY)"
+	install -Dm644 packaging/desktop/$(LAUNCHER) "$(APPDIR)/$(LAUNCHER)"
+	install -Dm644 packaging/desktop/szmelc-ultui.svg "$(ICONDIR)/scalable/apps/szmelc-ultui.svg"
+	for s in 256 128 64 32; do install -Dm644 packaging/desktop/szmelc-ultui-$$s.png "$(ICONDIR)/$${s}x$$s/apps/szmelc-ultui.png" || exit 1; done
+	@if [ "$(DESKTOP)" = 1 ]; then $(MAKE) --no-print-directory desktop-shortcut; fi
+
+desktop-shortcut: ## put a shortcut on the desktop (keeps a file that is already there)
+	@dir=$$(xdg-user-dir DESKTOP 2>/dev/null); f="$${dir:-$$HOME/Desktop}/$(LAUNCHER)"; \
+	if [ -e "$$f" ] || [ -L "$$f" ]; then echo "kept existing $$f"; \
+	else install -Dm755 packaging/desktop/$(LAUNCHER) "$$f" && echo "shortcut: $$f"; fi
 
 test: ## run the whole test suite
 	go test $(PKG)
