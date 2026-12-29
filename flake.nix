@@ -22,6 +22,11 @@
             mv $out/bin/ultimate-tui $out/bin/ultui
             install -Dm644 README.md DESIGN.md LLM.md -t $out/share/doc/ultui
             install -Dm644 examples/*.json examples/README.md -t $out/share/doc/ultui/examples
+            install -Dm644 packaging/desktop/szmelc-ultui.desktop -t $out/share/applications
+            install -Dm644 packaging/desktop/szmelc-ultui.svg -t $out/share/icons/hicolor/scalable/apps
+            for s in 256 128 64 32; do
+              install -Dm644 packaging/desktop/szmelc-ultui-$s.png $out/share/icons/hicolor/"$s"x"$s"/apps/szmelc-ultui.png
+            done
           '';
           meta = {
             description = "Config-driven TUI framework in Go: one JSON file describes a whole interface";

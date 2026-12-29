@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ultimate TUI
+GenericName=Terminal interface builder
+Comment=Guided tour of the config-driven TUI framework: one file describes a whole interface
+Exec=ultui demo
+TryExec=ultui
+Icon=szmelc-ultui
+Terminal=true
+Categories=Development;ConsoleOnly;X-Szmelc;
+Keywords=szmelc;ultui;tui;terminal;dashboard;layout;
+StartupNotify=false
