@@ -16,7 +16,8 @@ import (
 	"github.com/Szmelc-INC/ultimate-tui/internal/widget"
 )
 
-const version = "0.1.0"
+// version is a var so that release builds can stamp the tag: -ldflags "-X main.version=…".
+var version = "0.4.1"
 
 // tourConfig is the built-in first-run tour (`ultui demo`), starterConfig the
 // template `ultui new` writes. Both are embedded so they work no matter where
